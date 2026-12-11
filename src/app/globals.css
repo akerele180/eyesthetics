@@ -1,15 +1,30 @@
 @import "tailwindcss";
 
 /*
- * Design tokens (CLAUDE.md). Accent colour is undecided, so primary actions
- * use ink for now. Font choices are provisional.
+ * Design tokens (CLAUDE.md). Brand direction A, 11 December 2026: the 2021
+ * logo's navy and red-orange on a calm off-white base. Fonts are provisional.
+ * Contrast figures are against surface.
  */
 @theme {
   --color-surface: #faf8f5;
-  --color-ink: #1c1b1a;
+  /* Logo navy, used as ink: about 15:1. */
+  --color-ink: #05057a;
+  /* Logo red-orange: about 3.6:1, so only large text (24 px+, or 19 px+ bold), icons and shapes. */
+  --color-accent: #f23e0c;
+  /* Deeper red-orange for small text and button fills: about 5.1:1, and 5.1:1 for surface text on it. */
+  --color-accent-strong: #c8320a;
+  --color-accent-hover: #b42d09;
   /* Muted stone for secondary text: about 5.6:1 on surface (WCAG AA). */
   --color-stone: #6b655e;
   --color-line: #e6e1da;
+  /* Image wells behind frame drawings. Stone stays AA on both (4.9 and 4.6:1). */
+  --color-panel: #f2ede6;
+  --color-panel-strong: #ebe4da;
+  /* Tile tints for category and feature blocks. Stone and ink stay AA on all. */
+  --color-tint-peach: #fbe4da;
+  --color-tint-lilac: #e8e8f6;
+  --color-tint-sky: #e4ecf6;
+  --color-tint-sand: #f6ead0;
 
   --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
   --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
@@ -17,6 +32,41 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --default-transition-duration: 200ms;
   --default-transition-timing-function: var(--ease-out);
+}
+
+/* Lens tint on frame drawings (see lensVars in src/lib/frames/drawing.ts).
+   Registered so they can transition and animate. */
+@property --lens-tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e3e9ee;
+}
+@property --lens-o {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.28;
+}
+
+/* Photochromic demo: lenses darken "outdoors" and clear "indoors". */
+@keyframes photochromic {
+  0%, 30% { --lens-tint: #e3e9ee; --lens-o: 0.28; }
+  50%, 80% { --lens-tint: #3f3d3a; --lens-o: 0.78; }
+  100% { --lens-tint: #e3e9ee; --lens-o: 0.28; }
+}
+@keyframes photochromic-indoors {
+  0%, 30% { opacity: 1; }
+  45%, 85% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes photochromic-outdoors {
+  0%, 35% { opacity: 0; }
+  50%, 80% { opacity: 1; }
+  95%, 100% { opacity: 0; }
+}
+@keyframes photochromic-sun {
+  0%, 30% { opacity: 0; transform: scale(0.8); }
+  50%, 80% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.8); }
 }
 
 body {

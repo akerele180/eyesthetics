@@ -10,7 +10,8 @@ import {
 } from "@/lib/tryon/environment";
 // Type-only import: erased at build time, so no engine code is bundled here.
 import type { TryOnSession, TryOnStats } from "@/lib/tryon/engine";
-import { DEFAULT_FRAME, SAMPLE_FRAMES, type FrameSpec } from "@/lib/tryon/frames/catalogue";
+import { buttonClass } from "@/components/ui/button";
+import type { FrameSpec } from "@/lib/tryon/frames/catalogue";
 
 import { FramePicker } from "./frame-picker";
 
@@ -52,10 +53,8 @@ const UNSUPPORTED_COPY: Record<Exclude<CameraSupport, "ok">, string> = {
   unsupported: "This browser can't use the camera for live try-on.",
 };
 
-const primaryButton =
-  "inline-flex min-h-12 items-center justify-center rounded-full bg-ink px-7 font-medium text-surface transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-60";
-const secondaryButton =
-  "inline-flex min-h-11 items-center justify-center rounded-full border border-ink/25 bg-surface px-5 font-medium text-ink transition-colors hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+const primaryButton = buttonClass("primary");
+const secondaryButton = buttonClass("secondary", "md");
 
 function PhotoFallback() {
   const [noticeShown, setNoticeShown] = useState(false);
@@ -76,7 +75,16 @@ function PhotoFallback() {
   );
 }
 
-export function TryOnLauncher() {
+type Props = {
+  /** Frames to offer (a product's colourways). With one, the picker is hidden. */
+  frames: FrameSpec[];
+  initialFrameId?: string;
+  /** Start the camera on mount. Only when mounted straight from a user's tap. */
+  autoStart?: boolean;
+  onFrameChange?: (frame: FrameSpec) => void;
+};
+
+export function TryOnLauncher({ frames, initialFrameId, autoStart = false, onFrameChange }: Props) {
   const support = useSyncExternalStore(noopSubscribe, getCameraSupport, () => "ok" as const);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [facePresent, setFacePresent] = useState(false);
@@ -90,14 +98,20 @@ export function TryOnLauncher() {
   const startButtonRef = useRef<HTMLButtonElement>(null);
   const wasRunningRef = useRef(false);
 
-  const [frame, setFrame] = useState<FrameSpec>(DEFAULT_FRAME);
+  const [frame, setFrame] = useState<FrameSpec>(
+    () => frames.find((f) => f.id === initialFrameId) ?? frames[0],
+  );
   const frameRef = useRef(frame);
 
-  const chooseFrame = useCallback((next: FrameSpec) => {
-    frameRef.current = next;
-    setFrame(next);
-    sessionRef.current?.setFrame(next);
-  }, []);
+  const chooseFrame = useCallback(
+    (next: FrameSpec) => {
+      frameRef.current = next;
+      setFrame(next);
+      sessionRef.current?.setFrame(next);
+      onFrameChange?.(next);
+    },
+    [onFrameChange],
+  );
 
   const stop = useCallback(() => {
     runIdRef.current++;
@@ -147,6 +161,14 @@ export function TryOnLauncher() {
       setPhase({ kind: "error", error: classifyCameraError(error) });
     }
   }, []);
+
+  // Opened from a tap (e.g. "Try on virtually"): go straight to the camera.
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!autoStart || autoStarted.current || getCameraSupport() !== "ok") return;
+    autoStarted.current = true;
+    void start();
+  }, [autoStart, start]);
 
   // Release the camera when leaving the page.
   useEffect(() => {
@@ -209,7 +231,7 @@ export function TryOnLauncher() {
                 <button
                   type="button"
                   onClick={start}
-                  className="inline-flex min-h-12 items-center rounded-full bg-surface px-7 font-medium text-ink transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface"
+                  className={buttonClass("inverse")}
                 >
                   Try again
                 </button>
@@ -228,7 +250,7 @@ export function TryOnLauncher() {
                   onClick={start}
                   disabled={phase.kind === "loading"}
                   aria-busy={phase.kind === "loading"}
-                  className="inline-flex min-h-12 items-center rounded-full bg-surface px-8 font-medium text-ink transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface disabled:opacity-70"
+                  className={buttonClass("inverse")}
                 >
                   {phase.kind === "loading" ? "Loading…" : "Try On"}
                 </button>
@@ -280,11 +302,13 @@ export function TryOnLauncher() {
         </div>
       )}
 
-      <FramePicker frames={SAMPLE_FRAMES} selectedId={frame.id} onSelect={chooseFrame} />
+      {frames.length > 1 && (
+        <FramePicker frames={frames} selectedId={frame.id} onSelect={chooseFrame} />
+      )}
 
       <p className="text-center text-sm text-stone">
-        Sample frames, built in code. Size is estimated from your iris (about 11.7 mm), so treat
-        it as a guide.
+        Size is estimated from your iris (about 11.7 mm), so treat it as a guide. The frame
+        shown is a 3D sketch of the real one.
       </p>
     </section>
   );

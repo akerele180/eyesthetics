@@ -1,6 +1,17 @@
 import * as THREE from "three";
 
-import type { FrameMaterial, FrameShape, FrameSpec } from "./frames/catalogue";
+import {
+  BROW_WIDTH,
+  edgeXAt,
+  hingeHeight,
+  lensOutline,
+  mirrorX,
+  offsetOutline,
+  type Pt,
+} from "@/lib/frames/geometry";
+import { mulberry32 } from "@/lib/frames/random";
+
+import type { FrameMaterial, FrameSpec } from "./frames/catalogue";
 
 /**
  * Builds a parametric glasses frame from a FrameSpec, in millimetres.
@@ -12,112 +23,10 @@ import type { FrameMaterial, FrameShape, FrameSpec } from "./frames/catalogue";
  *   on the front plane of the frame
  */
 
-const OUTLINE_POINTS = 128;
-
-type Pt = THREE.Vector2;
-
-/** sign(v) * |v|^p */
-const spow = (v: number, p: number) => Math.sign(v) * Math.abs(v) ** p;
-
-/**
- * Lens outline for the wearer's left lens (outer edge at +x), counter-clockwise,
- * scaled to exactly A x B and centred on its bounding box.
- */
-function lensOutline(shape: FrameShape, A: number, B: number): Pt[] {
-  const pts: Pt[] = [];
-  for (let i = 0; i < OUTLINE_POINTS; i++) {
-    const t = (i / OUTLINE_POINTS) * Math.PI * 2;
-    const u = Math.cos(t);
-    const v = Math.sin(t);
-    let x: number;
-    let y: number;
-
-    switch (shape) {
-      case "rectangle":
-        x = spow(u, 2 / 5);
-        y = spow(v, 2 / 5);
-        break;
-      case "round":
-        x = u;
-        y = v;
-        break;
-      case "oval":
-        x = spow(u, 2 / 2.3);
-        y = spow(v, 2 / 2.3);
-        break;
-      case "cat-eye": {
-        x = spow(u, 2 / 3);
-        y = spow(v, 2 / 3);
-        // Tilt the whole lens up towards the temple, then pull the outer top
-        // corner further up and out into a wing.
-        y += 0.16 * x;
-        if (x > 0 && v > 0) y += 0.3 * x ** 4;
-        break;
-      }
-      case "aviator": {
-        // Flat top; deep teardrop bottom whose lowest point sits towards the nose.
-        x = spow(u, v > 0 ? 2 / 4 : 2 / 2);
-        y = v > 0 ? spow(v, 2 / 4) * 0.75 : spow(v, 2 / 2) * 1.15;
-        if (y < 0) x -= 0.22 * -y;
-        break;
-      }
-      case "browline":
-        x = spow(u, v > 0 ? 2 / 4.5 : 2 / 2.6);
-        y = spow(v, v > 0 ? 2 / 4.5 : 2 / 2.6);
-        break;
-    }
-    pts.push(new THREE.Vector2(x, y));
-  }
-
-  // Normalise to exactly A x B, centred on the bounding box.
-  const box = new THREE.Box2().setFromPoints(pts);
-  const size = box.getSize(new THREE.Vector2());
-  const centre = box.getCenter(new THREE.Vector2());
-  return pts.map(
-    (p) => new THREE.Vector2(((p.x - centre.x) / size.x) * A, ((p.y - centre.y) / size.y) * B),
-  );
-}
-
-/** Offsets a closed counter-clockwise outline outward by d (mm). */
-function offsetOutline(pts: Pt[], d: number): Pt[] {
-  const n = pts.length;
-  return pts.map((p, i) => {
-    const prev = pts[(i - 1 + n) % n];
-    const next = pts[(i + 1) % n];
-    const tx = next.x - prev.x;
-    const ty = next.y - prev.y;
-    const len = Math.hypot(tx, ty) || 1;
-    return new THREE.Vector2(p.x + (ty / len) * d, p.y + (-tx / len) * d);
-  });
-}
-
-/** Mirrors an outline to the other side, keeping it counter-clockwise. */
-function mirrorX(pts: Pt[]): Pt[] {
-  return pts.map((p) => new THREE.Vector2(-p.x, p.y)).reverse();
-}
-
-/** x of the outline's edge at height y, on the outer (dir 1) or inner (dir -1) side. */
-function edgeXAt(pts: Pt[], y: number, dir: 1 | -1) {
-  let best: Pt | null = null;
-  for (const p of pts) {
-    if (Math.sign(p.x) !== dir) continue;
-    if (!best || Math.abs(p.y - y) < Math.abs(best.y - y)) best = p;
-  }
-  return best?.x ?? 0;
-}
+/** three.js wants Vector2s; the shared geometry is plain {x, y}. */
+const v2 = (pts: Pt[]) => pts.map((p) => new THREE.Vector2(p.x, p.y));
 
 // --- Materials -----------------------------------------------------------------
-
-/** Small seeded PRNG so the tortoiseshell pattern is the same every time. */
-function mulberry32(seed: number) {
-  return () => {
-    seed |= 0;
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 function tortoiseCanvas(base: string, spots: string) {
   const size = 256;
@@ -277,8 +186,7 @@ export function createFrame(spec: FrameSpec, env: THREE.Texture | null = null) {
   const bevel = isMetal
     ? { bevelThickness: DEPTH * 0.35, bevelSize: RIM * 0.35, bevelSegments: 3 }
     : { bevelThickness: 0.6, bevelSize: 0.5, bevelSegments: 2 };
-  const hingeY = shape === "cat-eye" ? B * 0.32 : shape === "aviator" ? B * 0.3 : B * 0.25;
-  const browWidth = 6;
+  const hingeY = hingeHeight(shape, B);
 
   const sides: { side: 1 | -1; node: THREE.Group }[] = [];
 
@@ -291,8 +199,8 @@ export function createFrame(spec: FrameSpec, env: THREE.Texture | null = null) {
     sides.push({ side, node });
 
     // Rim
-    const rimShape = new THREE.Shape(offsetOutline(outline, RIM));
-    rimShape.holes.push(new THREE.Path(outline));
+    const rimShape = new THREE.Shape(v2(offsetOutline(outline, RIM)));
+    rimShape.holes.push(new THREE.Path(v2(outline)));
     const rimGeo = geo(
       new THREE.ExtrudeGeometry(rimShape, { depth: DEPTH, bevelEnabled: true, ...bevel }),
     );
@@ -300,7 +208,7 @@ export function createFrame(spec: FrameSpec, env: THREE.Texture | null = null) {
     node.add(new THREE.Mesh(rimGeo, frontMat));
 
     // Lens
-    const lens = new THREE.Mesh(geo(new THREE.ShapeGeometry(new THREE.Shape(outline))), lensMat);
+    const lens = new THREE.Mesh(geo(new THREE.ShapeGeometry(new THREE.Shape(v2(outline)))), lensMat);
     lens.renderOrder = 1;
     node.add(lens);
 
@@ -308,10 +216,10 @@ export function createFrame(spec: FrameSpec, env: THREE.Texture | null = null) {
     if (isBrowline) {
       const cut = B * 0.04;
       const inner = outline.filter((p) => p.y > cut);
-      const outer = offsetOutline(outline, browWidth).filter((p) => p.y > cut);
+      const outer = offsetOutline(outline, BROW_WIDTH).filter((p) => p.y > cut);
       // On a CCW outline both runs go right-to-left across the top, so the
       // outer run plus the reversed inner run is a closed CCW band.
-      const browShape = new THREE.Shape([...outer, ...inner.reverse()]);
+      const browShape = new THREE.Shape(v2([...outer, ...inner.reverse()]));
       const browGeo = geo(
         new THREE.ExtrudeGeometry(browShape, {
           depth: 5,
@@ -328,7 +236,7 @@ export function createFrame(spec: FrameSpec, env: THREE.Texture | null = null) {
     // End piece at the outer edge, where the temple hinges.
     const outerEdge =
       (side === 1 ? 1 : -1) *
-      (edgeXAt(outlineLeft, hingeY, 1) + (isBrowline ? browWidth : RIM));
+      (edgeXAt(outlineLeft, hingeY, 1) + (isBrowline ? BROW_WIDTH : RIM));
     const endPiece = new THREE.Mesh(
       geo(new THREE.BoxGeometry(4, isMetal && !isBrowline ? 3 : 6, DEPTH + 2)),
       isBrowline ? browMat : frontMat,
