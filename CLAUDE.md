@@ -1,0 +1,89 @@
+# Eyesthetics
+
+Eyewear web store built around live virtual try-on (VTO). Launching in Nigeria first.
+Full background, decisions and open questions: see `CONTEXT.md` (keep it updated).
+
+## Owner
+Tosin, a developer with strong senior frontend skills (TypeScript, React, Tailwind, shadcn/ui).
+Explain backend and infrastructure choices briefly, with the trade-off.
+
+## Priorities (in order of tie-break)
+Scalability, reliability, SEO, low running cost. More build effort is acceptable to get these.
+
+## Stack
+- Next.js (App Router) + TypeScript, Tailwind, shadcn/ui
+- PostgreSQL with Drizzle (suggested, confirm before first migration)
+- Custom commerce: our own cart, orders, stock and admin. No Medusa, Shopify or WooCommerce.
+- Payments: Paystack (primary), Flutterwave (backup)
+- Assets: Cloudflare CDN and R2
+- Try-on: MediaPipe Face Landmarker + three.js, on-device only
+- Auth: not decided yet
+
+## Hard rules
+- Camera video never leaves the device. No upload or server processing of frames.
+- Try-on is an extra on product pages, not a page of its own: "Try on virtually" opens an overlay. Try-on code and `.glb` files load only after that tap, and closing the overlay releases the camera.
+- Lens copy: argue for each lens honestly; no health claims the evidence doesn't support (e.g. blue-light lenses and eye strain or sleep). Proposed policy in `CONTEXT.md`, awaiting Tosin's agreement.
+- Catalogue and product pages are statically generated or incrementally regenerated, with `Product` JSON-LD, sitemap and fast LCP (target under 2.5 s on mobile).
+- Orders are created from a verified payment webhook, never from the browser redirect. Verify signatures. Handlers must be idempotent.
+- Prices are stored as integer kobo (NGN).
+- Prescription data is sensitive: encrypt, restrict access, log access. Legal review for Nigerian data protection is pending.
+- WCAG 2.2 AA. Fit verdict uses icon + label + colour, never colour alone. Respect `prefers-reduced-motion`.
+- Ask before adding any dependency or service with recurring cost.
+
+## Test targets
+Chrome on Android, Chrome and Safari on iPhone (both run on WebKit), Chrome on laptop webcams.
+In-app browsers (Instagram, WhatsApp) must fall back to "Upload a photo instead".
+
+## Design tokens
+Brand direction A (11 Dec 2026, on trial; if Tosin dislikes it, refresh the brand): keep the 2021 logo and its two colours on a calm, premium base. Tokens live in `src/app/globals.css`.
+- Surface `#FAF8F5`. Ink is the logo navy `#05057A` (text and dark sections). Muted stone `#6B655E` for secondary text.
+- Accent is the logo red-orange `#F23E0C`: large text, icons and shapes only (3.6:1). Small text and button fills use `accent-strong` `#C8320A` (hover `#B42D09`). No yellows from the 2021 guide.
+- Logos: `public/brand/eyesthetics-wordmark.svg` and `eyesthetics-icon.svg` (cleaned from the CorelDRAW originals). The script font (Globie) appears only in the logo, never as live text.
+- Fonts not decided: Nexa (the guide's sans) and a heading serif are candidates; check web licence cost before adopting. 4 px grid, 8-16 px radii, pill primary buttons, 150-300 ms ease-out motion.
+
+## Build order
+1. Try-on prototype with a code-built placeholder frame (no 3D model exists yet)
+2. Storefront shell, design system, product pages
+3. Database schema and catalogue
+4. Lens configurator, cart, Paystack checkout
+5. Prescription upload and admin review queue
+6. Deploy to a VPS, then device, accessibility and privacy testing
+
+## Working agreement
+- After each milestone, update `CONTEXT.md` (status, decisions, open questions, log).
+- Mark unconfirmed suggestions as such. Do not record them as decisions.
+- Next.js 16 has breaking changes from older versions: check `node_modules/next/dist/docs/` before using an API (see `AGENTS.md`).
+
+## Commands
+- `npm install`: installs deps and runs `scripts/setup-mediapipe.mjs` (copies the MediaPipe WASM and downloads the model into `public/mediapipe/`, which is git-ignored)
+- `npm run dev`: dev server on http://localhost:3000
+- Phone testing: run `npm run dev`, then `ngrok http 3000` and open the https ngrok URL on the phone (camera needs HTTPS). Restart the dev server after changing `allowedDevOrigins`.
+- MediaPipe logs "INFO: Created TensorFlow Lite XNNPACK delegate" as a console error. It's harmless.
+- `npm run build` / `npm start`: production build and server
+- `npm run lint`, `npm run typecheck`
+- No test runner yet
+
+## Storefront code map
+- Layout and patterns follow Warby Parker (announcement bar, category listings with filters and colour swatches, product page with gallery + sticky buy box + "Try on virtually"), in our own brand. Don't copy their text, images or branding
+- `src/lib/catalogue/products.ts`: placeholder catalogue in code (product = one shape in several colourways; `frameFor` builds the FrameSpec). Pages use only its functions, so step 3 swaps in Postgres behind them
+- `src/lib/catalogue/lenses.ts`: lens upgrades, prices and "included with every pair" (placeholders)
+- `src/app/[category]/page.tsx`: `/eyeglasses`, `/sunglasses` listings; filters run client-side over a static page (`product-browser.tsx`)
+- `src/app/[category]/[slug]/page.tsx`: static product page (`ProductGroup` + `BreadcrumbList` JSON-LD); UI in `src/components/product/product-view.tsx`
+- `src/app/lenses/*`: lens hub and the photochromic, blue-light and computer-glasses pages (shared blocks in `src/components/lenses/`)
+- `src/app/[category]/[slug]/image.png/route.tsx`: build-time PNG (next/og) for link previews and structured data; `use cache` keeps it static under Cache Components
+- `src/lib/frames/drawing.ts`: front-view SVG of a `FrameSpec`, used until product photos exist. With `lensVars`, lens tint follows `--lens-tint` / `--lens-o` (lens previews, photochromic animation); the parent must set them (`lensStyle`)
+- `src/lib/site.ts`: `NEXT_PUBLIC_SITE_URL` (canonical, sitemap, JSON-LD) and `ALLOW_INDEXING=true` (off by default: noindex + robots disallow)
+- `src/lib/money.ts`: `formatNaira`, `koboToDecimal`
+- `src/components/ui/button.ts`: shared button classes (primary red-orange, secondary, inverse)
+- Cache Components is on: no `new Date()` or other runtime data in prerendered server components
+
+## Try-on code map
+- `src/components/tryon/try-on-dialog.tsx`: "Try on virtually" button and modal on product pages; mounts the launcher only while open
+- `src/components/tryon/try-on-launcher.tsx`: client UI; `import()`s the engine on tap (`autoStart` when opened from the dialog). Takes the product's colourways as `frames`
+- `src/lib/tryon/engine.ts`: camera, MediaPipe, three.js, iris scaling (never import statically)
+- `src/lib/tryon/frame-model.ts`: builds parametric frames from a `FrameSpec` (mm; origin between lens centres; +z towards camera; temples along -z). Future `.glb` models must follow the same conventions
+- `src/lib/tryon/frames/catalogue.ts`: `FrameSpec` types and labels (no three.js imports, safe for the page bundle)
+- `src/components/tryon/frame-picker.tsx`: colour radio group in the try-on; swaps frames live via `session.setFrame`
+- `src/lib/tryon/environment.ts`: in-app browser and camera checks (must stay lightweight)
+- `src/lib/frames/geometry.ts`: lens outlines and offsets shared by the 3D builder and the 2D drawings (pure maths)
+- `next.config.ts`: CSP `connect-src 'self'` blocks MediaPipe's built-in telemetry; keep it when adding services
