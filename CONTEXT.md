@@ -1,0 +1,63 @@
+# Eyesthetics — Context README
+
+Owner: Tosin Akerele · Last updated: 10 December 2026
+
+## How to use this
+
+Any model picking up this project should read this first. After each milestone or meaningful discussion, update Current status, Decisions, Open questions and the Log.
+
+## Product
+
+Eyesthetics is Tosin's own product: a web-based eyewear store built around live virtual try-on (VTO). The feel is a premium optical boutique crossed with modern tech. The source spec is `deepseek_text_20261208_a2bde5.txt`; the available copy starts at the realism requirements, so earlier sections are not captured here.
+
+## Current status
+
+**Build step 1 (try-on prototype) is built, but has not yet been tested with a real face or on a phone.** `/tryon` is a static page. Tapping Try On loads three.js and MediaPipe (183 KB gzipped of JS, plus about 18 MB of model and WASM files served from our own origin), opens the front camera, tracks the face, and draws a code-built 50-18-140 frame scaled by iris diameter. A headless Chrome run with a fake camera confirmed: the try-on code isn't loaded before the tap; the model loads on GPU and runs at about 60 fps; after the tap, the only requests are to our own origin; Stop releases the camera and WebGL. Still to verify on real devices: the frame's position, rotation direction and size on a real face. Next: device testing of step 1, then step 2 (storefront shell and design system).
+
+Earlier: planning complete. Tosin chose custom commerce (no Medusa) with a Next.js storefront and Postgres, developing locally first and moving to a VPS later. The build is moving to Claude Code, which starts from this file and CLAUDE.md. First build step: the try-on prototype with a code-built placeholder frame. No build progress has been reported, and there are no 3D frame models yet. Tosin expects most users on laptops or iPhones. StatCounter's October 2026 figures put Android near 87% of Nigerian mobile use, so check this with real analytics. Tosin says many users on both Android and iOS use Chrome; on iPhone, Chrome runs on Apple's WebKit engine, so test it as Safari-class and verify camera permission and PWA install there.
+
+## Decisions
+
+- Launch in Nigeria first. Web-first PWA; no native apps in v1.
+- Camera video never leaves the device.
+- True-to-size try-on using the iris (about 11.7 mm) as a ruler, with optional card calibration.
+- Face-mesh occlusion, lighting adaptation, and a narrow / good / wide fit verdict.
+- Try-on by camera or photo upload; lens configurator, prescription upload and guest checkout.
+- Design: off-white `#FAF8F5`, ink `#1C1B1A`, one accent (deep amber or forest green), editorial serif with grotesque sans, 4 px grid.
+- Targets: WCAG 2.2 AA, mobile LCP under 2.5 s, VTO assets loaded only on demand.
+- Stack confirmed in CLAUDE.md: Next.js App Router, custom commerce, Postgres, Paystack (Flutterwave backup), Cloudflare CDN and R2.
+- MediaPipe model and WASM are self-hosted (copied in at `npm install`), not loaded from Google's CDN. Agreed 10 December 2026.
+- Site-wide CSP `connect-src 'self'`, because MediaPipe sends usage telemetry to Google with no opt-out. New third-party services (Paystack, analytics) must be added to the allow-list.
+
+## Build phases
+
+1. Commerce foundation
+2. VTO proof of concept (2–3 frames)
+3. Realism and calibration
+4. Integration
+5. Hardening
+
+## Suggestions not yet agreed
+
+- Build the VTO proof of concept before the commerce foundation.
+- Treat iris-based sizing as an estimate unless card-calibrated.
+- Leave progressive lenses out of v1, or verify them manually (they need fitting height).
+- Add photo-upload try-on to a build phase. Proposed stack (not agreed): Next.js storefront for SEO, Convex for backend and custom commerce and prescription workflow, Clerk with guest checkout, Paystack for payments, MediaPipe Face Landmarker plus three.js loaded only on Try On, compressed .glb assets, CDN-hosted images. Alternatives considered: Medusa or Vendure for commerce, WooCommerce for a fast launch, Shopify or Bumpa as hosted platforms (Shopify Payments is not available in Nigeria, so Paystack or Flutterwave would be needed). Decision pending from Tosin. Tosin's stated stack priorities: scalability, reliability, high SEO and low cost, even if more work is needed. Claude's updated lean (not agreed): Next.js with static and incremental rendering, custom commerce on managed Postgres (Medusa dropped by Tosin's choice), Cloudflare CDN and R2 for assets, Paystack with Flutterwave as backup. Convex is now the less preferred option because of usage-based cost and lock-in at scale. Medusa core is MIT-licensed and free to self-host; Medusa Cloud hosting and the Enterprise features (RBAC, SSO) are paid. Self-hosting costs roughly $29 to $59 a month on a VPS plus Tosin's time (as of October 2026).
+- For the Nigeria launch: Paystack or Flutterwave, WhatsApp or email for prescriptions, testing on iPhone Safari, laptops and mid-range Android, darker skin tones, low light and in-app browsers.
+
+## Open questions
+
+- Fonts: Fraunces (serif) and Hanken Grotesk (sans) are placeholders that Claude chose for the prototype. Not decided.
+- Prototype limits to address in phase 3 (realism): no occlusion (temples can draw over the face when the head turns); an orthographic camera (no perspective); iris sizing is an estimate; the head-pose direction still needs checking on a real face.
+- Photo-upload try-on: the fallback button exists but only shows "coming in a later build".
+
+- Paystack or Flutterwave?
+- Custom stack or existing commerce platform?
+- Accent colour?
+- How to source the `.glb` frame models?
+- How are inventory, orders and prescription review managed?
+
+## Log
+
+- 10 December 2026: Built step 1. Scaffolded Next.js 16.5 (App Router, TypeScript, Tailwind v4, npm). Added `three`, `@mediapipe/tasks-vision` and `@types/three`, all free. Built `/tryon` with on-tap loading, iris-based scaling (larger of the horizontal and vertical ring diameters, averaged over both eyes, smoothed with a One Euro filter), head pose from MediaPipe's transformation matrix, in-app browser fallback, error states, a measurements panel, and a Stop button that releases the camera. Found and blocked MediaPipe's telemetry POST to `odml.pa.googleapis.com` with a CSP. Not yet tested on a real face or device.
+- 8 December 2026: Reviewed the spec, confirmed this is Tosin's product, and created this README. Confirmed Nigeria as the first launch market. Noted there are no 3D models yet; a code-built placeholder frame is suggested for the proof of concept. Tosin confirmed going ahead with the build. Tosin worried about future Medusa or service payments and said he does not mind building the commerce layer from scratch, and then chose the from-scratch route: custom commerce on Next.js and Postgres, with no Medusa. Claude's suggested details (not yet confirmed): Drizzle as the database layer, integer kobo for prices, Cloudflare R2 for assets, and auth still to be chosen. He also wants to move the build into Claude Code, using this README as the starting context.

@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens (CLAUDE.md). Accent colour is undecided, so primary actions
+ * use ink for now. Font choices are provisional.
+ */
+@theme {
+  --color-surface: #faf8f5;
+  --color-ink: #1c1b1a;
+  /* Muted stone for secondary text: about 5.6:1 on surface (WCAG AA). */
+  --color-stone: #6b655e;
+  --color-line: #e6e1da;
+
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: var(--ease-out);
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
