@@ -32,6 +32,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en-NG"
       className={`${fraunces.variable} ${hanken.variable} h-full antialiased`}
+      // Browser extensions (e.g. Katalon) add attributes to <html> before React
+      // loads. This only ignores attribute mismatches on this one element.
+      suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">{children}</body>
     </html>

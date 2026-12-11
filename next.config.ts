@@ -15,8 +15,16 @@ const contentSecurityPolicy = ["connect-src 'self'"].join("; ");
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
-  // Dev only: lets phones on the local network load dev assets (npm run dev:https).
-  allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.*.*.*"],
+  // Dev only. Next blocks dev resources for unknown hostnames, and the page then
+  // never hydrates (buttons do nothing). Allow the LAN and ngrok tunnels, which
+  // are how phones reach the dev server over HTTPS.
+  allowedDevOrigins: [
+    "192.168.*.*",
+    "10.*.*.*",
+    "172.*.*.*",
+    "*.ngrok-free.dev",
+    "*.ngrok-free.app",
+  ],
   turbopack: {
     rules: {
       "*.css": {

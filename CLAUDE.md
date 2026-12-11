@@ -53,7 +53,8 @@ Editorial serif for headings, grotesque sans for UI. 4 px grid, 8-16 px radii, p
 ## Commands
 - `npm install`: installs deps and runs `scripts/setup-mediapipe.mjs` (copies the MediaPipe WASM and downloads the model into `public/mediapipe/`, which is git-ignored)
 - `npm run dev`: dev server on http://localhost:3000
-- `npm run dev:https`: HTTPS dev server on the LAN, for camera testing on phones (accept the self-signed certificate)
+- Phone testing: run `npm run dev`, then `ngrok http 3000` and open the https ngrok URL on the phone (camera needs HTTPS). Restart the dev server after changing `allowedDevOrigins`.
+- MediaPipe logs "INFO: Created TensorFlow Lite XNNPACK delegate" as a console error. It's harmless.
 - `npm run build` / `npm start`: production build and server
 - `npm run lint`, `npm run typecheck`
 - No test runner yet
