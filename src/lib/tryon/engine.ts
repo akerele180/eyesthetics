@@ -13,8 +13,10 @@ import {
   type NormalizedLandmark,
 } from "@mediapipe/tasks-vision";
 import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
-import { createPlaceholderFrame } from "./frame-model";
+import { createFrame } from "./frame-model";
+import type { FrameSpec } from "./frames/catalogue";
 import { OneEuroFilter } from "./one-euro";
 
 /** Average human iris diameter (mm), used as a ruler. An estimate, not calibrated. */
@@ -45,12 +47,15 @@ export type TryOnStats = {
 export type TryOnOptions = {
   container: HTMLElement;
   stream: MediaStream;
+  frame: FrameSpec;
   onStats?: (stats: TryOnStats) => void;
   onFacePresenceChange?: (present: boolean) => void;
 };
 
 export type TryOnSession = {
   stop: () => void;
+  /** Swaps the frame without restarting the camera or tracking. */
+  setFrame: (frame: FrameSpec) => void;
 };
 
 export class TryOnLoadError extends Error {
@@ -130,21 +135,34 @@ export async function startTryOn(options: TryOnOptions): Promise<TryOnSession> {
   canvas.setAttribute("aria-hidden", "true");
 
   const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7f74, 2.2));
-  const keyLight = new THREE.DirectionalLight(0xffffff, 1.6);
+  // A soft studio environment gives metal and glossy acetate something to reflect.
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7f74, 0.8));
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.2);
   keyLight.position.set(0.3, 0.6, 1);
   scene.add(keyLight);
 
   // Orthographic camera in video pixel space: x right, y up, z toward viewer.
   const camera = new THREE.OrthographicCamera(0, 1, 0, -1, -20000, 20000);
 
-  const frame = createPlaceholderFrame();
-  // Inner node sits the lenses one vertex distance in front of the eyes.
-  frame.object.position.z = VERTEX_DISTANCE_MM;
   const anchor = new THREE.Group();
-  anchor.add(frame.object);
   anchor.visible = false;
   scene.add(anchor);
+
+  let frame: ReturnType<typeof createFrame> | null = null;
+  const setFrame = (spec: FrameSpec) => {
+    if (frame) {
+      anchor.remove(frame.object);
+      frame.dispose();
+    }
+    frame = createFrame(spec, envTexture);
+    // Sit the lenses one vertex distance in front of the eyes.
+    frame.object.position.z = VERTEX_DISTANCE_MM;
+    anchor.add(frame.object);
+  };
+  setFrame(options.frame);
 
   let disposed = false;
   let landmarker: FaceLandmarker | null = null;
@@ -160,7 +178,9 @@ export async function startTryOn(options: TryOnOptions): Promise<TryOnSession> {
     video.remove();
     landmarker?.close();
     landmarker = null;
-    frame.dispose();
+    frame?.dispose();
+    frame = null;
+    envTexture.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
     canvas.remove();
@@ -329,5 +349,10 @@ export async function startTryOn(options: TryOnOptions): Promise<TryOnSession> {
     throw error;
   }
 
-  return { stop: cleanup };
+  return {
+    stop: cleanup,
+    setFrame: (spec) => {
+      if (!disposed) setFrame(spec);
+    },
+  };
 }

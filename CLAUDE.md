@@ -63,6 +63,8 @@ Editorial serif for headings, grotesque sans for UI. 4 px grid, 8-16 px radii, p
 - `src/app/tryon/page.tsx`: static page shell
 - `src/components/tryon/try-on-launcher.tsx`: client UI; `import()`s the engine on tap
 - `src/lib/tryon/engine.ts`: camera, MediaPipe, three.js, iris scaling (never import statically)
-- `src/lib/tryon/frame-model.ts`: code-built placeholder frame in mm
+- `src/lib/tryon/frame-model.ts`: builds parametric frames from a `FrameSpec` (mm; origin between lens centres; +z towards camera; temples along -z). Future `.glb` models must follow the same conventions
+- `src/lib/tryon/frames/catalogue.ts`: sample `FrameSpec` data (no three.js imports, safe for the page bundle)
+- `src/components/tryon/frame-picker.tsx`: frame radio group; swaps frames live via `session.setFrame`
 - `src/lib/tryon/environment.ts`: in-app browser and camera checks (must stay lightweight)
 - `next.config.ts`: CSP `connect-src 'self'` blocks MediaPipe's built-in telemetry; keep it when adding services

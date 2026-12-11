@@ -10,6 +10,9 @@ import {
 } from "@/lib/tryon/environment";
 // Type-only import: erased at build time, so no engine code is bundled here.
 import type { TryOnSession, TryOnStats } from "@/lib/tryon/engine";
+import { DEFAULT_FRAME, SAMPLE_FRAMES, type FrameSpec } from "@/lib/tryon/frames/catalogue";
+
+import { FramePicker } from "./frame-picker";
 
 type Phase =
   | { kind: "idle" }
@@ -87,6 +90,15 @@ export function TryOnLauncher() {
   const startButtonRef = useRef<HTMLButtonElement>(null);
   const wasRunningRef = useRef(false);
 
+  const [frame, setFrame] = useState<FrameSpec>(DEFAULT_FRAME);
+  const frameRef = useRef(frame);
+
+  const chooseFrame = useCallback((next: FrameSpec) => {
+    frameRef.current = next;
+    setFrame(next);
+    sessionRef.current?.setFrame(next);
+  }, []);
+
   const stop = useCallback(() => {
     runIdRef.current++;
     sessionRef.current?.stop();
@@ -119,6 +131,7 @@ export function TryOnLauncher() {
         container,
         stream,
         onStats: setStats,
+        frame: frameRef.current,
         onFacePresenceChange: setFacePresent,
       });
       if (runId !== runIdRef.current) {
@@ -267,9 +280,11 @@ export function TryOnLauncher() {
         </div>
       )}
 
+      <FramePicker frames={SAMPLE_FRAMES} selectedId={frame.id} onSelect={chooseFrame} />
+
       <p className="text-center text-sm text-stone">
-        Frame 50-18-140 (placeholder). Size is estimated from your iris (about 11.7 mm), so
-        treat it as a guide.
+        Sample frames, built in code. Size is estimated from your iris (about 11.7 mm), so treat
+        it as a guide.
       </p>
     </section>
   );
