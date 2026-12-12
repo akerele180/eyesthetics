@@ -1,5 +1,6 @@
 /**
- * Lens options and what comes with every pair.
+ * Lens option types and what comes with every pair. The options themselves
+ * (names, prices) live in Postgres: read them with getLensOptions in queries.ts.
  *
  * PLACEHOLDER: prices and the "included" list are business decisions not yet
  * confirmed, and every product claim (UV rating, coating specs) must match the
@@ -25,35 +26,12 @@ export type LensOption = {
   preview: { tint: string; opacity: number; label: string };
 };
 
-export const LENS_OPTIONS: LensOption[] = [
-  {
-    id: "photochromic",
-    name: "Photochromic lenses",
-    shortName: "Photochromic",
-    priceKobo: 2_500_000,
-    pitch: "Clear indoors, dark in the sun. One pair for the whole day.",
-    href: "/lenses/photochromic",
-    preview: { tint: "#3f3d3a", opacity: 0.72, label: "Photochromic, outdoors" },
-  },
-  {
-    id: "blue-light",
-    name: "Blue-light filtering lenses",
-    shortName: "Blue-light filtering",
-    priceKobo: 1_500_000,
-    pitch: "A filter for long screen days, with a soft, warm cast.",
-    href: "/lenses/blue-light",
-    preview: { tint: "#efe0a6", opacity: 0.32, label: "Blue-light filtering" },
-  },
-  {
-    id: "computer",
-    name: "Computer lenses",
-    shortName: "Computer",
-    priceKobo: 2_000_000,
-    pitch: "Focused for screen distance, for anyone who leans in to read.",
-    href: "/lenses/computer-glasses",
-    preview: { tint: "#e3e9ee", opacity: 0.16, label: "Computer lenses" },
-  },
-];
+/** Lens pages, by option id. */
+export const LENS_HREF: Record<LensOptionId, string> = {
+  photochromic: "/lenses/photochromic",
+  "blue-light": "/lenses/blue-light",
+  computer: "/lenses/computer-glasses",
+};
 
 export const CLEAR_PREVIEW = { tint: "#e3e9ee", opacity: 0.1, label: "Clear" };
 
@@ -77,6 +55,3 @@ export const INCLUDED = [
   },
 ];
 
-export function getLensOption(id: LensOptionId) {
-  return LENS_OPTIONS.find((l) => l.id === id)!;
-}

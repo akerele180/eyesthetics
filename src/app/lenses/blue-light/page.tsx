@@ -4,8 +4,8 @@ import Link from "next/link";
 import { FrameDrawing } from "@/components/catalogue/frame-drawing";
 import { Faq } from "@/components/lenses/faq";
 import { Honest, LensHero, PointGrid, ScreenHabits, Section, ShopStrip } from "@/components/lenses/lens-blocks";
-import { getLensOption } from "@/lib/catalogue/lenses";
-import { frameFor, getProduct } from "@/lib/catalogue/products";
+import { frameFor } from "@/lib/catalogue/products";
+import { getLensOption, getProducts } from "@/lib/catalogue/queries";
 import { lensStyle } from "@/lib/frames/drawing";
 import { formatNaira } from "@/lib/money";
 
@@ -39,19 +39,20 @@ const FAQ = [
   },
 ];
 
-export default function BlueLightPage() {
-  const option = getLensOption("blue-light");
-  const product = getProduct("eyeglasses", "adaeze")!;
+export default async function BlueLightPage() {
+  const option = await getLensOption("blue-light");
+  const eyeglasses = await getProducts("eyeglasses");
+  const product = eyeglasses.find((p) => p.slug === "adaeze") ?? eyeglasses[0];
   return (
     <>
       <LensHero
         eyebrow="Lens upgrade · Blue-light filtering"
         title="For long screen days, if you like the feel."
         lede="Blue-light filtering lenses filter part of the blue light from screens and LED lighting and give the world a soft, slightly warm cast. Plenty of people love them for evenings on the laptop. We'll also tell you straight what they can and can't do."
-        price={`Add to any frame for ${formatNaira(option.priceKobo)}`}
+        price={option && `Add to any frame for ${formatNaira(option.priceKobo)}`}
         tone="bg-tint-sand"
         visual={
-          <div className="w-full max-w-md" style={lensStyle(option.preview.tint, option.preview.opacity)}>
+          <div className="w-full max-w-md" style={lensStyle("#efe0a6", 0.32)}>
             <FrameDrawing frame={frameFor(product)} idPrefix="bl-hero" lensVars />
           </div>
         }

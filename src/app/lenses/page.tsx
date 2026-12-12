@@ -5,8 +5,9 @@ import { FrameDrawing } from "@/components/catalogue/frame-drawing";
 import { LensFinder } from "@/components/lenses/lens-finder";
 import { Section } from "@/components/lenses/lens-blocks";
 import { PhotochromicDemo } from "@/components/lenses/photochromic-demo";
-import { INCLUDED, LENS_OPTIONS, type LensOptionId } from "@/lib/catalogue/lenses";
-import { frameFor, getProduct } from "@/lib/catalogue/products";
+import { INCLUDED, type LensOptionId } from "@/lib/catalogue/lenses";
+import { frameFor } from "@/lib/catalogue/products";
+import { getLensOptions, getProducts } from "@/lib/catalogue/queries";
 import { lensStyle } from "@/lib/frames/drawing";
 import { formatNaira } from "@/lib/money";
 
@@ -23,10 +24,12 @@ const TONE: Record<LensOptionId, string> = {
   computer: "bg-tint-sky",
 };
 
-export default function LensesPage() {
-  const amara = frameFor(getProduct("eyeglasses", "amara")!);
-  const adaeze = frameFor(getProduct("eyeglasses", "adaeze")!);
-  const tunde = frameFor(getProduct("eyeglasses", "tunde")!);
+export default async function LensesPage() {
+  const [eyeglasses, lensOptions] = await Promise.all([getProducts("eyeglasses"), getLensOptions()]);
+  const pick = (slug: string) => frameFor(eyeglasses.find((p) => p.slug === slug) ?? eyeglasses[0]);
+  const amara = pick("amara");
+  const adaeze = pick("adaeze");
+  const tunde = pick("tunde");
 
   const visual: Record<LensOptionId, React.ReactNode> = {
     photochromic: <PhotochromicDemo frame={amara} idPrefix="lens-pc" className="w-full max-w-xs" />,
@@ -71,7 +74,7 @@ export default function LensesPage() {
 
       <Section id="upgrades" title="Lens upgrades">
         <ul className="flex flex-col gap-6">
-          {LENS_OPTIONS.map((l, i) => (
+          {lensOptions.map((l, i) => (
             <li
               key={l.id}
               className={`grid items-center gap-8 overflow-hidden rounded-3xl p-6 sm:p-10 lg:grid-cols-2 ${TONE[l.id]}`}

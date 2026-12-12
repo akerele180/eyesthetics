@@ -12,7 +12,7 @@ Scalability, reliability, SEO, low running cost. More build effort is acceptable
 
 ## Stack
 - Next.js (App Router) + TypeScript, Tailwind, shadcn/ui
-- PostgreSQL with Drizzle (suggested, confirm before first migration)
+- PostgreSQL with Drizzle ORM (confirmed 11 Dec 2026). Tosin is new to Drizzle: explain schema, query and migration code as it's introduced
 - Custom commerce: our own cart, orders, stock and admin. No Medusa, Shopify or WooCommerce.
 - Payments: Paystack (primary), Flutterwave (backup)
 - Assets: Cloudflare CDN and R2
@@ -59,18 +59,23 @@ Brand direction A (11 Dec 2026, on trial; if Tosin dislikes it, refresh the bran
 - `npm run dev`: dev server on http://localhost:3000
 - Phone testing: run `npm run dev`, then `ngrok http 3000` and open the https ngrok URL on the phone (camera needs HTTPS). Restart the dev server after changing `allowedDevOrigins`.
 - MediaPipe logs "INFO: Created TensorFlow Lite XNNPACK delegate" as a console error. It's harmless.
-- `npm run build` / `npm start`: production build and server
+- Database (local): Homebrew `postgresql@17` running as a service (`brew services start|stop postgresql@17`), database `eyesthetics`. Copy `.env.example` to `.env.local`
+- `npm run db:generate`: write a SQL migration into `drizzle/` from changes in `src/db/schema.ts` (read it before applying)
+- `npm run db:migrate`: apply pending migrations. `npm run db:seed`: load the starting catalogue (safe to re-run; never overwrites stock). `npm run db:studio`: browse data
+- `npm run build` / `npm start`: production build and server. The build reads the catalogue from the database, so Postgres must be running
 - `npm run lint`, `npm run typecheck`
 - No test runner yet
 
 ## Storefront code map
 - Layout and patterns follow Warby Parker (announcement bar, category listings with filters and colour swatches, product page with gallery + sticky buy box + "Try on virtually"), in our own brand. Don't copy their text, images or branding
-- `src/lib/catalogue/products.ts`: placeholder catalogue in code (product = one shape in several colourways; `frameFor` builds the FrameSpec). Pages use only its functions, so step 3 swaps in Postgres behind them
-- `src/lib/catalogue/lenses.ts`: lens upgrades, prices and "included with every pair" (placeholders)
-- `src/app/[category]/page.tsx`: `/eyeglasses`, `/sunglasses` listings; filters run client-side over a static page (`product-browser.tsx`)
-- `src/app/[category]/[slug]/page.tsx`: static product page (`ProductGroup` + `BreadcrumbList` JSON-LD); UI in `src/components/product/product-view.tsx`
+- `src/db/schema.ts`: tables (products, colourways with stock, lens_options); `src/db/index.ts`: server-only client; `src/db/seed-data.ts` + `scripts/seed.mts`: starting catalogue
+- `src/lib/catalogue/queries.ts`: cached reads (`"use cache"`, tag `catalogue`, refresh hourly). After an admin edit, call `revalidateTag(CATALOGUE_TAG, "max")`
+- `src/lib/catalogue/products.ts`: catalogue types and helpers (product = one shape in several colourways; `frameFor` builds the FrameSpec)
+- `src/lib/catalogue/lenses.ts`: lens types, page links and "included with every pair" (placeholder); lens prices live in the database
+- `src/app/eyeglasses/`, `src/app/sunglasses/`: thin route files (one folder per category, so unknown top-level URLs are real 404s) over shared modules in `src/app/_catalogue/` (listing, product page, share image). Filters run client-side over a static page (`product-browser.tsx`); product UI in `src/components/product/product-view.tsx`
+- `src/proxy.ts`: real 404 for unknown product slugs (a cached DB check before streaming starts; lets requests through if the DB is down)
 - `src/app/lenses/*`: lens hub and the photochromic, blue-light and computer-glasses pages (shared blocks in `src/components/lenses/`)
-- `src/app/[category]/[slug]/image.png/route.tsx`: build-time PNG (next/og) for link previews and structured data; `use cache` keeps it static under Cache Components
+- `src/app/_catalogue/product-image.tsx`: build-time PNG (next/og) for link previews and structured data; `use cache` keeps it static under Cache Components
 - `src/lib/frames/drawing.ts`: front-view SVG of a `FrameSpec`, used until product photos exist. With `lensVars`, lens tint follows `--lens-tint` / `--lens-o` (lens previews, photochromic animation); the parent must set them (`lensStyle`)
 - `src/lib/site.ts`: `NEXT_PUBLIC_SITE_URL` (canonical, sitemap, JSON-LD) and `ALLOW_INDEXING=true` (off by default: noindex + robots disallow)
 - `src/lib/money.ts`: `formatNaira`, `koboToDecimal`

@@ -10,7 +10,7 @@ import {
   Section,
   ShopStrip,
 } from "@/components/lenses/lens-blocks";
-import { getLensOption } from "@/lib/catalogue/lenses";
+import { getLensOption } from "@/lib/catalogue/queries";
 import { formatNaira } from "@/lib/money";
 
 export const metadata: Metadata = {
@@ -43,15 +43,15 @@ const FAQ = [
   },
 ];
 
-export default function ComputerGlassesPage() {
-  const option = getLensOption("computer");
+export default async function ComputerGlassesPage() {
+  const option = await getLensOption("computer");
   return (
     <>
       <LensHero
         eyebrow="Lens upgrade · Computer glasses"
         title="Stop leaning in to your screen."
         lede="If you push your glasses up, tilt your head back or lean towards the laptop to read, your eyes are telling you something. Computer lenses are focused at screen distance, so the words are sharp where they already are."
-        price={`Add to any frame for ${formatNaira(option.priceKobo)}`}
+        price={option && `Add to any frame for ${formatNaira(option.priceKobo)}`}
         tone="bg-tint-sky"
         visual={<DistanceDiagram />}
       />

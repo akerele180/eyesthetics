@@ -1,11 +1,13 @@
 import type { MetadataRoute } from "next";
 
-import { CATEGORIES, getProducts, productPath } from "@/lib/catalogue/products";
+import { CATEGORIES, productPath } from "@/lib/catalogue/products";
+import { getProducts } from "@/lib/catalogue/queries";
 import { absoluteUrl } from "@/lib/site";
 
 const LENS_PAGES = ["/lenses", "/lenses/photochromic", "/lenses/blue-light", "/lenses/computer-glasses"];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const products = await getProducts();
   return [
     { url: absoluteUrl("/"), changeFrequency: "weekly", priority: 1 },
     ...CATEGORIES.map((c) => ({
@@ -13,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "daily" as const,
       priority: 0.9,
     })),
-    ...getProducts().map((p) => ({
+    ...products.map((p) => ({
       url: absoluteUrl(productPath(p)),
       changeFrequency: "weekly" as const,
       priority: 0.8,

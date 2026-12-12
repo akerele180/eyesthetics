@@ -1,26 +1,22 @@
+/** Listing page shared by /eyeglasses and /sunglasses (one route folder each, so unknown top-level URLs are real 404s). */
+
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 
 import { ProductBrowser, type FilterGroup } from "@/components/catalogue/product-browser";
 import { ProductCard } from "@/components/catalogue/product-card";
 import {
-  CATEGORIES,
   CATEGORY_LABEL,
   COLOUR_FAMILY_LABEL,
   FIT_LABEL,
   MATERIAL_LABEL,
   fitFor,
-  getProducts,
   materialOf,
   type Category,
   type ColourFamily,
 } from "@/lib/catalogue/products";
+import { getProducts } from "@/lib/catalogue/queries";
 import { SHAPE_LABEL, type FrameShape } from "@/lib/tryon/frames/catalogue";
-
-export function generateStaticParams() {
-  return CATEGORIES.map((category) => ({ category }));
-}
 
 const COPY: Record<Category, { title: string; intro: string; description: string }> = {
   eyeglasses: {
@@ -39,11 +35,7 @@ const COPY: Record<Category, { title: string; intro: string; description: string
   },
 };
 
-const isCategory = (c: string): c is Category => (CATEGORIES as string[]).includes(c);
-
-export async function generateMetadata({ params }: PageProps<"/[category]">): Promise<Metadata> {
-  const { category } = await params;
-  if (!isCategory(category)) return {};
+export function categoryMetadata(category: Category): Metadata {
   return {
     title: COPY[category].title,
     description: COPY[category].description,
@@ -53,11 +45,8 @@ export async function generateMetadata({ params }: PageProps<"/[category]">): Pr
 
 const TONES = ["peach", "lilac", "sky", "sand"] as const;
 
-export default async function CategoryPage({ params }: PageProps<"/[category]">) {
-  const { category } = await params;
-  if (!isCategory(category)) notFound();
-
-  const products = getProducts(category);
+export async function CategoryPage({ category }: { category: Category }) {
+  const products = await getProducts(category);
   const values = <T extends string>(list: T[]) => [...new Set(list)];
   const shapes = values(products.map((p) => p.geometry.shape));
   const fits = (["narrow", "medium", "wide"] as const).filter((f) => products.some((p) => fitFor(p) === f));

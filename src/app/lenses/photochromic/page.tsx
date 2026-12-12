@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import { Faq } from "@/components/lenses/faq";
 import { Honest, LensHero, PointGrid, Section, ShopStrip } from "@/components/lenses/lens-blocks";
 import { PhotochromicDemo } from "@/components/lenses/photochromic-demo";
-import { getLensOption } from "@/lib/catalogue/lenses";
-import { frameFor, getProduct } from "@/lib/catalogue/products";
+import { frameFor } from "@/lib/catalogue/products";
+import { getLensOption, getProducts } from "@/lib/catalogue/queries";
 import { formatNaira } from "@/lib/money";
 
 export const metadata: Metadata = {
@@ -37,16 +37,17 @@ const FAQ = [
   },
 ];
 
-export default function PhotochromicPage() {
-  const option = getLensOption("photochromic");
-  const product = getProduct("eyeglasses", "amara")!;
+export default async function PhotochromicPage() {
+  const option = await getLensOption("photochromic");
+  const eyeglasses = await getProducts("eyeglasses");
+  const product = eyeglasses.find((p) => p.slug === "amara") ?? eyeglasses[0];
   return (
     <>
       <LensHero
         eyebrow="Lens upgrade · Photochromic"
         title="Clear inside. Shades outside."
         lede="Photochromic lenses react to the sun's UV light: they darken when you step outside and clear again when you come back in. One pair for the office, the street and the walk between, with no swapping glasses."
-        price={`Add to any frame for ${formatNaira(option.priceKobo)}`}
+        price={option && `Add to any frame for ${formatNaira(option.priceKobo)}`}
         visual={<PhotochromicDemo frame={frameFor(product)} idPrefix="pc-hero" className="w-full max-w-md" />}
       />
 

@@ -1,3 +1,5 @@
+/** Product page shared by /eyeglasses/[slug] and /sunglasses/[slug]. */
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -5,32 +7,30 @@ import { notFound } from "next/navigation";
 import { FrameDrawing } from "@/components/catalogue/frame-drawing";
 import { ProductCard } from "@/components/catalogue/product-card";
 import { ProductView } from "@/components/product/product-view";
-import { CLEAR_PREVIEW, LENS_OPTIONS } from "@/lib/catalogue/lenses";
+import { CLEAR_PREVIEW } from "@/lib/catalogue/lenses";
 import {
   CATEGORY_LABEL,
   FIT_LABEL,
   fitFor,
   frameFor,
   frameWidth,
-  getProduct,
-  getProducts,
   productPath,
+  type Category,
 } from "@/lib/catalogue/products";
+import { getLensOptions, getProduct, getProducts } from "@/lib/catalogue/queries";
 import { formatNaira, koboToDecimal } from "@/lib/money";
 import { absoluteUrl, SITE_NAME } from "@/lib/site";
 import { frameSizeLabel, SHAPE_LABEL } from "@/lib/tryon/frames/catalogue";
 
-export function generateStaticParams() {
-  return getProducts().map((p) => ({ category: p.category, slug: p.slug }));
+export async function productStaticParams(category: Category) {
+  const products = await getProducts(category);
+  return products.map((p) => ({ slug: p.slug }));
 }
 
 const productImage = (path: string) => `${path}/image.png`;
 
-export async function generateMetadata({
-  params,
-}: PageProps<"/[category]/[slug]">): Promise<Metadata> {
-  const { category, slug } = await params;
-  const product = getProduct(category, slug);
+export async function productMetadata(category: Category, slug: string): Promise<Metadata> {
+  const product = await getProduct(category, slug);
   if (!product) return {};
   const path = productPath(product);
   // e.g. "Adaeze rectangle glasses", "Kola aviator sunglasses"
@@ -51,10 +51,10 @@ export async function generateMetadata({
 /** JSON.stringify doesn't escape "<", so a value could close the script tag. */
 const jsonLd = (data: unknown) => ({ __html: JSON.stringify(data).replace(/</g, "\\u003c") });
 
-export default async function ProductPage({ params }: PageProps<"/[category]/[slug]">) {
-  const { category, slug } = await params;
-  const product = getProduct(category, slug);
+export async function ProductPage({ category, slug }: { category: Category; slug: string }) {
+  const product = await getProduct(category, slug);
   if (!product) notFound();
+  const lensOptions = await getLensOptions();
 
   const path = productPath(product);
   const url = absoluteUrl(path);
@@ -102,7 +102,7 @@ export default async function ProductPage({ params }: PageProps<"/[category]/[sl
     { label: "Temple length", value: base.templeLength },
     { label: "Lens height", value: base.lensHeight },
   ];
-  const related = getProducts(product.category).filter((p) => p.slug !== product.slug).slice(0, 3);
+  const related = (await getProducts(product.category)).filter((p) => p.slug !== product.slug).slice(0, 3);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:py-10">
@@ -155,13 +155,13 @@ export default async function ProductPage({ params }: PageProps<"/[category]/[sl
           isEyeglasses
             ? [
                 { id: "clear", ...CLEAR_PREVIEW },
-                ...LENS_OPTIONS.filter((l) => l.id !== "computer").map((l) => ({ id: l.id, ...l.preview })),
+                ...lensOptions.filter((l) => l.id !== "computer").map((l) => ({ id: l.id, ...l.preview })),
               ]
             : []
         }
         upgrades={
           isEyeglasses
-            ? LENS_OPTIONS.map((l) => ({
+            ? lensOptions.map((l) => ({
                 id: l.id,
                 name: l.name,
                 price: `+${formatNaira(l.priceKobo)}`,
@@ -226,7 +226,7 @@ export default async function ProductPage({ params }: PageProps<"/[category]/[sl
             </Link>
           </div>
           <ul className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-            {LENS_OPTIONS.map((l) => (
+            {lensOptions.map((l) => (
               <li key={l.id} className="rounded-2xl bg-surface/10 p-4">
                 <p className="font-medium">{l.shortName}</p>
                 <p className="mt-1 text-sm text-surface/80">{l.pitch}</p>

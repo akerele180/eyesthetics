@@ -5,23 +5,30 @@ import { ProductCard } from "@/components/catalogue/product-card";
 import { LensFinder } from "@/components/lenses/lens-finder";
 import { PhotochromicDemo } from "@/components/lenses/photochromic-demo";
 import { buttonClass } from "@/components/ui/button";
-import { LENS_OPTIONS } from "@/lib/catalogue/lenses";
-import { frameFor, getProduct, getProducts } from "@/lib/catalogue/products";
+import { frameFor, type Category, type Product } from "@/lib/catalogue/products";
+import { getLensOptions, getProducts } from "@/lib/catalogue/queries";
 import { lensStyle } from "@/lib/frames/drawing";
 import { formatNaira } from "@/lib/money";
 
-export default function Home() {
-  const amara = getProduct("eyeglasses", "amara")!;
-  const adaeze = getProduct("eyeglasses", "adaeze")!;
-  const tunde = getProduct("eyeglasses", "tunde")!;
-  const kola = getProduct("sunglasses", "kola")!;
-  const emeka = getProduct("eyeglasses", "emeka")!;
-  const featured = getProducts().filter((p) => p.featured);
+export default async function Home() {
+  const [all, lensOptions] = await Promise.all([getProducts(), getLensOptions()]);
+  // Showcase frames for the illustrations; fall back to the first in the
+  // category so the page still renders if one is renamed or retired.
+  const pick = (category: Category, slug: string): Product =>
+    all.find((p) => p.category === category && p.slug === slug) ??
+    all.find((p) => p.category === category) ??
+    all[0];
+  const amara = pick("eyeglasses", "amara");
+  const adaeze = pick("eyeglasses", "adaeze");
+  const tunde = pick("eyeglasses", "tunde");
+  const kola = pick("sunglasses", "kola");
+  const emeka = pick("eyeglasses", "emeka");
+  const featured = all.filter((p) => p.featured);
 
   const tiles = [
     { href: "/eyeglasses", title: "Eyeglasses", note: "Prescription lenses included", tone: "bg-tint-lilac", frame: frameFor(adaeze), lens: null },
     { href: "/sunglasses", title: "Sunglasses", note: "UV-blocking, prescription available", tone: "bg-tint-sand", frame: frameFor(kola), lens: null },
-    { href: "/lenses/photochromic", title: "Photochromic", note: "Clear inside, dark outside", tone: "bg-tint-peach", frame: frameFor(amara, amara.colourways[1]), lens: { tint: "#3f3d3a", o: 0.72 } },
+    { href: "/lenses/photochromic", title: "Photochromic", note: "Clear inside, dark outside", tone: "bg-tint-peach", frame: frameFor(amara, amara.colourways[1] ?? amara.colourways[0]), lens: { tint: "#3f3d3a", o: 0.72 } },
     { href: "/lenses/computer-glasses", title: "Computer glasses", note: "Focused at screen distance", tone: "bg-tint-sky", frame: frameFor(tunde), lens: null },
   ];
 
@@ -111,7 +118,7 @@ export default function Home() {
             </Link>
           </div>
           <ul className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
-            {LENS_OPTIONS.map((l, i) => (
+            {lensOptions.map((l, i) => (
               <li key={l.id}>
                 <Link
                   href={l.href}

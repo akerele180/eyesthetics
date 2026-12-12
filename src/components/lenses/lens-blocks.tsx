@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { ProductCard } from "@/components/catalogue/product-card";
 import { buttonClass } from "@/components/ui/button";
-import { getProducts } from "@/lib/catalogue/products";
+import { getProducts } from "@/lib/catalogue/queries";
 
 /** Shared building blocks for the lens pages. */
 
@@ -114,8 +114,8 @@ export function ScreenHabits() {
   );
 }
 
-export function ShopStrip({ title = "Frames that take these lenses" }: { title?: string }) {
-  const products = getProducts("eyeglasses").slice(0, 3);
+export async function ShopStrip({ title = "Frames that take these lenses" }: { title?: string }) {
+  const products = (await getProducts("eyeglasses")).slice(0, 3);
   const tones = ["peach", "lilac", "sky"] as const;
   return (
     <Section id="shop" title={title}>
