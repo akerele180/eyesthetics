@@ -1,0 +1,150 @@
+import { eq } from "drizzle-orm";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+
+import { ClearCartOnPaid, RefreshWhilePending } from "@/components/cart/payment-status-helpers";
+import { buttonClass } from "@/components/ui/button";
+import { db } from "@/db";
+import { checkouts, orders } from "@/db/schema";
+import { orderNumberLabel } from "@/lib/commerce/order-email";
+import { emailConfigured } from "@/lib/email";
+import { USAGE_LABEL } from "@/lib/commerce/types";
+import { formatNaira } from "@/lib/money";
+
+export const metadata: Metadata = {
+  title: "Order status",
+  robots: { index: false, follow: false },
+};
+
+/**
+ * Where Paystack sends the customer back. This page only READS status; it never
+ * creates or changes an order (that's the webhook's job).
+ */
+export default function CompletePage({ searchParams }: PageProps<"/checkout/complete">) {
+  return (
+    <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:py-16">
+      <Suspense fallback={<p className="text-stone">Checking your payment…</p>}>
+        <Status searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function Status({ searchParams }: { searchParams: PageProps<"/checkout/complete">["searchParams"] }) {
+  const params = await searchParams;
+  // We set ?reference= on the callback URL; Paystack may also add reference/trxref.
+  const pick = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+  const reference = pick(params.reference) ?? pick(params.trxref);
+
+  const checkout =
+    reference && /^eye-[0-9a-f]{24}$/.test(reference)
+      ? await db.query.checkouts.findFirst({ where: eq(checkouts.reference, reference) })
+      : undefined;
+
+  if (!checkout) {
+    return (
+      <Message title="We couldn't find that order" body="Check the link in your email, or contact us if you were charged.">
+        <Link href="/eyeglasses" className={buttonClass("primary")}>
+          Keep shopping
+        </Link>
+      </Message>
+    );
+  }
+
+  const order = await db.query.orders.findFirst({
+    where: eq(orders.checkoutId, checkout.id),
+    with: { items: true },
+  });
+
+  if (order) {
+    const number = orderNumberLabel(order.number);
+    return (
+      <div className="flex flex-col gap-8">
+        <ClearCartOnPaid />
+        <div className="flex flex-col gap-3" role="status">
+          <p className="flex items-center gap-2 text-sm font-medium tracking-wide uppercase">
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 text-accent-strong" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M8 12.5l2.7 2.5L16 9.5" />
+            </svg>
+            Payment confirmed
+          </p>
+          <h1 className="font-serif text-4xl tracking-tight sm:text-5xl">Thank you. Order {number} is in.</h1>
+          <p className="text-lg text-stone">
+            {order.prescriptionRequired
+              ? "Next, we need your prescription. We'll email you a secure link to send it; we start making your lenses once we've checked it."
+              : "We're preparing your order and will email you when it ships."}
+          </p>
+        </div>
+        <section aria-labelledby="items-heading" className="rounded-3xl bg-panel p-6">
+          <h2 id="items-heading" className="font-serif text-2xl">
+            Your order
+          </h2>
+          <ul className="mt-4 flex flex-col gap-3">
+            {order.items.map((i) => (
+              <li key={i.id} className="flex justify-between gap-4">
+                <span>
+                  {i.quantity} × {i.productName}, {i.colourName}
+                  <span className="block text-sm text-stone">
+                    {[USAGE_LABEL[i.lensUsage], i.lensOptionName].filter(Boolean).join(" · ")}
+                  </span>
+                </span>
+                <span className="whitespace-nowrap">{formatNaira(i.lineTotalKobo)}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4 flex flex-col gap-1 border-t border-ink/10 pt-4">
+            <p className="flex justify-between">
+              <span>Delivery</span>
+              <span>{formatNaira(order.deliveryKobo)}</span>
+            </p>
+            <p className="flex justify-between text-lg font-medium">
+              <span>Total paid</span>
+              <span>{formatNaira(order.totalKobo)}</span>
+            </p>
+          </div>
+        </section>
+        <p className="text-stone">
+          {emailConfigured()
+            ? `A confirmation is on its way to ${order.email}.`
+            : `Keep your order number, ${number}. We'll contact you at ${order.email} with updates.`}
+        </p>
+        <Link href="/eyeglasses" className={buttonClass("secondary", "lg", "w-fit")}>
+          Keep shopping
+        </Link>
+      </div>
+    );
+  }
+
+  if (checkout.status === "failed") {
+    return (
+      <Message
+        title="We need to check your payment"
+        body={`The amount we received didn't match your order. Nothing more will be charged; we'll contact you at ${checkout.email}. Your reference is ${checkout.reference}.`}
+      />
+    );
+  }
+
+  return (
+    <Message
+      title="Confirming your payment…"
+      body={`If you completed payment, this page updates on its own within a minute. If you closed the payment page, your bag is still saved. Your reference is ${checkout.reference}.`}
+    >
+      <RefreshWhilePending />
+      <Link href="/bag" className={buttonClass("secondary", "lg")}>
+        Back to your bag
+      </Link>
+    </Message>
+  );
+}
+
+function Message({ title, body, children }: { title: string; body: string; children?: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-5" role="status">
+      <h1 className="font-serif text-4xl tracking-tight sm:text-5xl">{title}</h1>
+      <p className="max-w-prose text-lg text-stone">{body}</p>
+      {children && <div className="flex flex-wrap gap-3">{children}</div>}
+    </div>
+  );
+}
