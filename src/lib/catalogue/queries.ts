@@ -14,7 +14,8 @@ import { and, asc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { db } from "@/db";
-import { colourways, lensOptions, products } from "@/db/schema";
+import { colourways, deliveryZones, lensOptions, products } from "@/db/schema";
+import type { DeliveryZone, DeliveryZoneId } from "@/lib/commerce/delivery";
 
 import { LENS_HREF, type LensOption, type LensOptionId } from "./lenses";
 import type { Category, Product } from "./products";
@@ -117,4 +118,12 @@ export async function getLensOptions(): Promise<LensOption[]> {
 
 export async function getLensOption(id: LensOptionId): Promise<LensOption | undefined> {
   return (await getLensOptions()).find((l) => l.id === id);
+}
+
+export async function getDeliveryZones(): Promise<DeliveryZone[]> {
+  "use cache";
+  cacheTag(CATALOGUE_TAG);
+  cacheLife("hours");
+  const rows = await db.select().from(deliveryZones).orderBy(asc(deliveryZones.feeKobo));
+  return rows.map((z) => ({ id: z.id as DeliveryZoneId, name: z.name, feeKobo: z.feeKobo, estimate: z.estimate }));
 }

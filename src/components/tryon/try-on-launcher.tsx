@@ -163,11 +163,15 @@ export function TryOnLauncher({ frames, initialFrameId, autoStart = false, onFra
   }, []);
 
   // Opened from a tap (e.g. "Try on virtually"): go straight to the camera.
-  const autoStarted = useRef(false);
+  // No "already started" guard: in development React mounts, unmounts and
+  // remounts each component (Strict Mode). The unmount cancels the first start
+  // (see the cleanup below), so the remount must start again, or the try-on
+  // sits on "Starting camera…" for ever.
+  // Deferred one tick so a mount that is immediately unmounted never asks for the camera.
   useEffect(() => {
-    if (!autoStart || autoStarted.current || getCameraSupport() !== "ok") return;
-    autoStarted.current = true;
-    void start();
+    if (!autoStart || getCameraSupport() !== "ok") return;
+    const timer = setTimeout(() => void start(), 0);
+    return () => clearTimeout(timer);
   }, [autoStart, start]);
 
   // Release the camera when leaving the page.

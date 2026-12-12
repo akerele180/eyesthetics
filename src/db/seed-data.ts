@@ -169,3 +169,9 @@ export const SEED_LENS_OPTIONS = [
     previewLabel: "Computer lenses",
   },
 ];
+
+/** Delivery fees. PLACEHOLDER amounts and estimates. */
+export const SEED_DELIVERY_ZONES = [
+  { id: "lagos", name: "Lagos", feeKobo: 300_000, estimate: "1 to 3 working days" },
+  { id: "rest", name: "Rest of Nigeria", feeKobo: 600_000, estimate: "3 to 7 working days" },
+];

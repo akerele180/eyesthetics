@@ -134,6 +134,12 @@ export async function ProductPage({ category, slug }: { category: Category; slug
             : "Includes tinted UV lenses. Prescription available."
         }
         fit={{ label: FIT_LABEL[fitFor(product)], widthMm: frameWidth(product) }}
+        buy={{
+          category: product.category,
+          productSlug: product.slug,
+          framePriceKobo: product.priceKobo,
+          lensOptions: lensOptions.map((l) => ({ id: l.id, name: l.name, priceKobo: l.priceKobo, pitch: l.pitch, href: l.href })),
+        }}
         colourways={product.colourways.map((c) => {
           const frame = frameFor(product, c);
           return {
@@ -248,6 +254,28 @@ export async function ProductPage({ category, slug }: { category: Category; slug
           </div>
         </section>
       )}
+    </div>
+  );
+}
+
+/**
+ * Placeholder while a product streams in during in-site navigation (the route
+ * reads its URL inside <Suspense>, so one prefetched shell serves every frame).
+ */
+export function ProductSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Loading frame" className="mx-auto w-full max-w-6xl px-4 py-6 sm:py-10">
+      <div className="mb-6 h-4 w-40 rounded bg-panel" />
+      <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:gap-x-14">
+        <div className="aspect-[4/3] rounded-3xl bg-panel motion-safe:animate-pulse" />
+        <div className="flex flex-col gap-4">
+          <div className="h-4 w-32 rounded bg-panel" />
+          <div className="h-12 w-48 rounded bg-panel" />
+          <div className="h-6 w-24 rounded bg-panel" />
+          <div className="mt-6 h-12 w-full rounded-full bg-panel" />
+          <div className="h-12 w-full rounded-full bg-panel" />
+        </div>
+      </div>
     </div>
   );
 }

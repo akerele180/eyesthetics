@@ -17,7 +17,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
 import * as schema from "../src/db/schema";
-import { SEED_LENS_OPTIONS, SEED_PRODUCTS, SEED_STOCK } from "../src/db/seed-data";
+import { SEED_DELIVERY_ZONES, SEED_LENS_OPTIONS, SEED_PRODUCTS, SEED_STOCK } from "../src/db/seed-data";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 const url = process.env.DATABASE_URL;
@@ -25,7 +25,7 @@ if (!url) throw new Error("DATABASE_URL is not set (see .env.example).");
 
 const client = postgres(url, { max: 1 });
 const db = drizzle(client, { schema, casing: "snake_case" });
-const { products, colourways, lensOptions } = schema;
+const { products, colourways, lensOptions, deliveryZones } = schema;
 
 /** On conflict, take the incoming value ("excluded" is Postgres for the new row). */
 const fromExcluded = (cols: string[]) =>
@@ -92,10 +92,17 @@ await db.transaction(async (tx) => {
         set: fromExcluded(["name", "shortName", "priceKobo", "pitch", "previewTint", "previewOpacity", "previewLabel", "sortOrder"]),
       });
   }
+
+  for (const z of SEED_DELIVERY_ZONES) {
+    await tx
+      .insert(deliveryZones)
+      .values(z)
+      .onConflictDoUpdate({ target: deliveryZones.id, set: fromExcluded(["name", "feeKobo", "estimate"]) });
+  }
 });
 
 const [{ count: productCount }] = await db.select({ count: sql<number>`count(*)::int` }).from(products);
 const [{ count: colourCount }] = await db.select({ count: sql<number>`count(*)::int` }).from(colourways);
 const [{ count: lensCount }] = await db.select({ count: sql<number>`count(*)::int` }).from(lensOptions);
-console.log(`Seeded: ${productCount} products, ${colourCount} colourways, ${lensCount} lens options.`);
+console.log(`Seeded: ${productCount} products, ${colourCount} colourways, ${lensCount} lens options, ${SEED_DELIVERY_ZONES.length} delivery zones.`);
 await client.end();

@@ -11,8 +11,8 @@
  * - Changing this file does NOT change the database. Run `npm run db:generate`
  *   to write a SQL migration into `drizzle/`, read it, then `npm run db:migrate`.
  *
- * Scope: the catalogue and stock (build step 3). Orders, payments and
- * prescriptions arrive with their build steps (4 and 5) as new migrations.
+ * Scope: catalogue and stock (step 3); delivery, checkouts, orders and payment
+ * events (step 4). Prescriptions arrive with step 5 as a new migration.
  */
 
 import { relations, sql } from "drizzle-orm";
@@ -23,6 +23,7 @@ import {
   integer,
   jsonb,
   pgEnum,
+  pgSequence,
   pgTable,
   real,
   smallint,
@@ -32,6 +33,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+import type { CheckoutLine, DeliveryAddress } from "../lib/commerce/types";
 import type { FrameMaterial } from "../lib/tryon/frames/catalogue";
 
 // --- Enums: Postgres only accepts these exact values -------------------------
@@ -178,6 +180,160 @@ export const lensOptions = pgTable(
   (t) => [check("lens_options_price_kobo_nonnegative", sql`${t.priceKobo} >= 0`)],
 );
 
+// --- Delivery zones: flat fees (Lagos, rest of Nigeria) -----------------------
+
+export const deliveryZones = pgTable(
+  "delivery_zones",
+  {
+    /** "lagos" or "rest". Which states belong where lives in src/lib/commerce/delivery.ts. */
+    id: text().primaryKey(),
+    name: text().notNull(),
+    feeKobo: integer().notNull(),
+    /** Shown at checkout, e.g. "1 to 3 working days". */
+    estimate: text().notNull(),
+    ...timestamps,
+  },
+  (t) => [check("delivery_zones_fee_nonnegative", sql`${t.feeKobo} >= 0`)],
+);
+
+// --- Checkouts: a priced bag waiting for payment -----------------------------
+// Created when the customer goes to pay. It is NOT an order: only a verified
+// Paystack webhook turns a checkout into an order (see src/lib/commerce/fulfil.ts).
+
+/** open: waiting for payment. paid: an order exists. failed: payment didn't match (needs a person). */
+export const checkoutStatusEnum = pgEnum("checkout_status", ["open", "paid", "failed"]);
+
+export const checkouts = pgTable(
+  "checkouts",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    /** Our Paystack transaction reference. Unguessable; also used on the return page. */
+    reference: text().notNull().unique(),
+    status: checkoutStatusEnum().notNull().default("open"),
+    email: text().notNull(),
+    phone: text().notNull(),
+    address: jsonb().$type<DeliveryAddress>().notNull(),
+    deliveryZoneId: text()
+      .notNull()
+      .references(() => deliveryZones.id),
+    /** What's being bought, priced on the server from the database. */
+    lines: jsonb().$type<CheckoutLine[]>().notNull(),
+    subtotalKobo: integer().notNull(),
+    deliveryKobo: integer().notNull(),
+    totalKobo: integer().notNull(),
+    ...timestamps,
+  },
+  (t) => [
+    index("checkouts_status_created_idx").on(t.status, t.createdAt),
+    check("checkouts_total_matches", sql`${t.totalKobo} = ${t.subtotalKobo} + ${t.deliveryKobo} AND ${t.totalKobo} > 0`),
+  ],
+);
+
+// --- Orders: created only from a verified payment ----------------------------
+
+export const orderStatusEnum = pgEnum("order_status", [
+  /** Paid; waiting for the customer's prescription (step 5). */
+  "awaiting_prescription",
+  /** Paid and ready to make. */
+  "processing",
+  "shipped",
+  "delivered",
+  "cancelled",
+  "refunded",
+  /** Paid, but something needs a person (e.g. sold out between checkout and payment). */
+  "needs_attention",
+]);
+
+/** Human-friendly order numbers: EYE-1001, EYE-1002, ... */
+export const orderNumberSeq = pgSequence("order_number_seq", { startWith: 1001 });
+
+export const orders = pgTable(
+  "orders",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    number: integer()
+      .notNull()
+      .unique()
+      .default(sql`nextval('order_number_seq')`),
+    /** One order per checkout: a repeated webhook can't create a second order. */
+    checkoutId: uuid()
+      .notNull()
+      .unique()
+      .references(() => checkouts.id),
+    reference: text().notNull().unique(),
+    status: orderStatusEnum().notNull(),
+    /** Why status is needs_attention, for whoever handles it. */
+    attentionNote: text(),
+    email: text().notNull(),
+    phone: text().notNull(),
+    address: jsonb().$type<DeliveryAddress>().notNull(),
+    deliveryZoneId: text()
+      .notNull()
+      .references(() => deliveryZones.id),
+    subtotalKobo: integer().notNull(),
+    deliveryKobo: integer().notNull(),
+    totalKobo: integer().notNull(),
+    prescriptionRequired: boolean().notNull(),
+    /** From Paystack's verify response. */
+    paystackTransactionId: text().notNull(),
+    paymentChannel: text(),
+    paidAt: timestamp({ withTimezone: true }).notNull(),
+    confirmationEmailSentAt: timestamp({ withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [index("orders_status_created_idx").on(t.status, t.createdAt)],
+);
+
+export const lensUsageEnum = pgEnum("lens_usage", ["prescription", "non_prescription"]);
+
+export const orderItems = pgTable(
+  "order_items",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    orderId: uuid()
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    /** Restrict: a colourway that has been sold can't be deleted (archive it instead). */
+    colourwayId: uuid()
+      .notNull()
+      .references(() => colourways.id, { onDelete: "restrict" }),
+    // Snapshots: what the customer saw and paid for, even if the catalogue changes later.
+    productName: text().notNull(),
+    colourName: text().notNull(),
+    sku: text().notNull(),
+    lensUsage: lensUsageEnum().notNull(),
+    lensOptionId: text().references(() => lensOptions.id),
+    lensOptionName: text(),
+    unitFrameKobo: integer().notNull(),
+    unitLensKobo: integer().notNull(),
+    quantity: smallint().notNull(),
+    lineTotalKobo: integer().notNull(),
+  },
+  (t) => [
+    index("order_items_order_idx").on(t.orderId),
+    check("order_items_quantity_positive", sql`${t.quantity} > 0`),
+  ],
+);
+
+// --- Payment events: every webhook we receive, kept for audit and replay ------
+
+export const paymentEvents = pgTable(
+  "payment_events",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    provider: text().notNull().default("paystack"),
+    event: text().notNull(),
+    reference: text(),
+    signatureValid: boolean().notNull(),
+    payload: jsonb().notNull(),
+    /** What we did with it: "order_created", "duplicate", "ignored", "amount_mismatch", "error", ... */
+    outcome: text(),
+    error: text(),
+    receivedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("payment_events_reference_idx").on(t.reference)],
+);
+
 // --- Relations: let queries load a product with its colourways in one call ---
 // (These don't create anything in the database; foreign keys above do that.)
 
@@ -187,4 +343,13 @@ export const productsRelations = relations(products, ({ many }) => ({
 
 export const colourwaysRelations = relations(colourways, ({ one }) => ({
   product: one(products, { fields: [colourways.productId], references: [products.id] }),
+}));
+
+export const ordersRelations = relations(orders, ({ many, one }) => ({
+  items: many(orderItems),
+  checkout: one(checkouts, { fields: [orders.checkoutId], references: [checkouts.id] }),
+}));
+
+export const orderItemsRelations = relations(orderItems, ({ one }) => ({
+  order: one(orders, { fields: [orderItems.orderId], references: [orders.id] }),
 }));

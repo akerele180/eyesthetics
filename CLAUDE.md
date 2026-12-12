@@ -62,6 +62,7 @@ Brand direction A (11 Dec 2026, on trial; if Tosin dislikes it, refresh the bran
 - Database (local): Homebrew `postgresql@17` running as a service (`brew services start|stop postgresql@17`), database `eyesthetics`. Copy `.env.example` to `.env.local`
 - `npm run db:generate`: write a SQL migration into `drizzle/` from changes in `src/db/schema.ts` (read it before applying)
 - `npm run db:migrate`: apply pending migrations. `npm run db:seed`: load the starting catalogue (safe to re-run; never overwrites stock). `npm run db:studio`: browse data
+- Payments (local): put `PAYSTACK_SECRET_KEY=sk_test_...` in `.env.local`. Webhooks need a public URL: run `ngrok http 3000` and set `https://<ngrok-host>/api/webhooks/paystack` as the test webhook URL in the Paystack dashboard. `PAYSTACK_API_BASE` exists only to point tests at a local mock; never set it in production
 - `npm run build` / `npm start`: production build and server. The build reads the catalogue from the database, so Postgres must be running
 - `npm run lint`, `npm run typecheck`
 - No test runner yet
@@ -81,6 +82,12 @@ Brand direction A (11 Dec 2026, on trial; if Tosin dislikes it, refresh the bran
 - `src/lib/money.ts`: `formatNaira`, `koboToDecimal`
 - `src/components/ui/button.ts`: shared button classes (primary red-orange, secondary, inverse)
 - Cache Components is on: no `new Date()` or other runtime data in prerendered server components
+
+## Checkout code map
+- Flow: lens configurator (`src/components/product/lens-configurator.tsx`) adds to a localStorage bag (`src/components/cart/cart-store.ts`) → `/bag` → `/checkout` → server action `src/app/checkout/actions.ts` (validates, re-prices from the DB via `src/lib/commerce/pricing.ts`, saves a pending `checkouts` row, redirects to Paystack) → Paystack → `/checkout/complete` (read-only status page)
+- Orders are created ONLY in `src/app/api/webhooks/paystack/route.ts` → `src/lib/commerce/fulfil.ts`: signature check, re-verify with Paystack's API, amount match, row lock + unique checkout_id for idempotency, conditional stock decrement (sold out → order flagged `needs_attention`, never lost)
+- `src/lib/paystack.ts`: API client (shapes checked against PaystackOSS/openapi); `src/lib/email.ts` + `src/lib/commerce/order-email.ts`: Resend over HTTP, off until `RESEND_API_KEY` and `EMAIL_FROM` are set
+- The checkout form submits via `onSubmit` + `startTransition`, not the `action` prop, so React doesn't reset fields after a server error
 
 ## Try-on code map
 - `src/components/tryon/try-on-dialog.tsx`: "Try on virtually" button and modal on product pages; mounts the launcher only while open

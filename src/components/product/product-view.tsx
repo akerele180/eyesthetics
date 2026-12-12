@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
 import { TryOnDialog } from "@/components/tryon/try-on-dialog";
-import { buttonClass } from "@/components/ui/button";
+import type { Category } from "@/lib/catalogue/products";
 import type { FrameSpec } from "@/lib/tryon/frames/catalogue";
+
+import { LensConfigurator, type ConfiguratorLens } from "./lens-configurator";
 
 type LensPreview = { id: string; label: string; tint: string; opacity: number };
 type Upgrade = { id: string; name: string; price: string; pitch: string; href: string };
@@ -21,6 +23,7 @@ type Props = {
   lensPreviews: LensPreview[];
   upgrades: Upgrade[];
   included: string[];
+  buy: { category: Category; productSlug: string; framePriceKobo: number; lensOptions: ConfiguratorLens[] };
   /** Description and measurements: under the image on desktop, after the buy box on phones. */
   details?: ReactNode;
 };
@@ -29,7 +32,7 @@ type Props = {
 const shown = (o: number) => Math.min(0.85, o + 0.18);
 
 export function ProductView(props: Props) {
-  const { name, eyebrow, price, priceNote, fit, colourways, lensPreviews, upgrades, included, details } = props;
+  const { name, eyebrow, price, priceNote, fit, colourways, lensPreviews, upgrades, included, details, buy } = props;
   const [colourIndex, setColourIndex] = useState(0);
   const [lensIndex, setLensIndex] = useState(0);
   const colour = colourways[colourIndex];
@@ -137,9 +140,14 @@ export function ProductView(props: Props) {
         </p>
 
         <div className="flex flex-col gap-3">
-          <button type="button" disabled className={buttonClass("primary", "lg", "w-full")}>
-            Select lenses and buy
-          </button>
+          <LensConfigurator
+            category={buy.category}
+            productSlug={buy.productSlug}
+            productName={name}
+            framePriceKobo={buy.framePriceKobo}
+            colour={{ slug: colour.id, name: colour.name, frame: colour.frame }}
+            lensOptions={buy.lensOptions}
+          />
           <TryOnDialog
             productName={name}
             frames={colourways.map((c) => c.frame)}
@@ -148,7 +156,7 @@ export function ProductView(props: Props) {
             className="w-full"
           />
           <p className="text-center text-sm text-stone">
-            Checkout opens in the next build. Try-on runs on your device; nothing is uploaded.
+            Try-on runs on your device; nothing is uploaded.
           </p>
         </div>
 
