@@ -9,6 +9,7 @@
 import { randomBytes } from "node:crypto";
 
 import { eq } from "drizzle-orm";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { db } from "@/db";
@@ -17,7 +18,7 @@ import { isNigerianState, zoneForState } from "@/lib/commerce/delivery";
 import { CartError, parseCart, priceCart } from "@/lib/commerce/pricing";
 import { cartItemKey } from "@/lib/commerce/types";
 import { initializeTransaction, paystackConfigured } from "@/lib/paystack";
-import { absoluteUrl } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
 
 export type CheckoutFormState = {
   error?: string;
@@ -27,6 +28,20 @@ export type CheckoutFormState = {
 };
 
 type Field = "email" | "phone" | "fullName" | "line1" | "city" | "state";
+
+/**
+ * Where Paystack sends the customer back. The configured site URL in production;
+ * until a domain is set, the address the customer is actually using (e.g. an
+ * ngrok tunnel on a phone), so the return link works on that device.
+ */
+async function returnOrigin() {
+  if (process.env.NEXT_PUBLIC_SITE_URL) return SITE_URL;
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  if (!host || !/^[a-z0-9.-]+(:\d+)?$/i.test(host)) return SITE_URL;
+  const proto = h.get("x-forwarded-proto")?.split(",")[0].trim() === "https" ? "https" : "http";
+  return `${proto}://${host}`;
+}
 
 /** Accepts 080..., 0803 123 4567, +234 803..., 234803...; returns +234XXXXXXXXXX or null. */
 function normalisePhone(input: string) {
@@ -104,7 +119,7 @@ export async function startCheckout(_prev: CheckoutFormState, form: FormData): P
       email,
       amountKobo: totalKobo,
       reference,
-      callbackUrl: absoluteUrl(`/checkout/complete?reference=${reference}`),
+      callbackUrl: `${await returnOrigin()}/checkout/complete?reference=${reference}`,
       metadata: { source: "eyesthetics-web" },
     });
     authorizationUrl = init.authorization_url;

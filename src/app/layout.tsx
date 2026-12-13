@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Hanken_Grotesk } from "next/font/google";
-import { SiteFooter } from "@/components/site/site-footer";
-import { SiteHeader } from "@/components/site/site-header";
 import { ALLOW_INDEXING, SITE_NAME, SITE_URL } from "@/lib/site";
 
 import "./globals.css";
@@ -45,13 +43,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // loads. This only ignores attribute mismatches on this one element.
       suppressHydrationWarning
     >
-      <body className="flex min-h-full flex-col">
-        <SiteHeader />
-        <main id="main" className="flex flex-1 flex-col">
-          {children}
-        </main>
-        <SiteFooter />
-      </body>
+      {/* Shop chrome lives in (store)/layout.tsx; the admin area has its own. */}
+      <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useState } from "react";
 
-import { startCheckout, type CheckoutFormState } from "@/app/checkout/actions";
+import { startCheckout, type CheckoutFormState } from "@/app/(store)/checkout/actions";
 import { buttonClass } from "@/components/ui/button";
 import { NIGERIAN_STATES, isNigerianState, zoneForState, type DeliveryZone } from "@/lib/commerce/delivery";
 import { formatNaira } from "@/lib/money";

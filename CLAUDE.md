@@ -17,7 +17,7 @@ Scalability, reliability, SEO, low running cost. More build effort is acceptable
 - Payments: Paystack (primary), Flutterwave (backup)
 - Assets: Cloudflare CDN and R2
 - Try-on: MediaPipe Face Landmarker + three.js, on-device only
-- Auth: not decided yet
+- Auth: customers check out as guests. Admins (Tosin and co-founder, equal access) sign in with passkeys via Better Auth 1.7 (`better-auth`, `@better-auth/passkey`); no passwords, no public sign-up
 
 ## Hard rules
 - Camera video never leaves the device. No upload or server processing of frames.
@@ -26,7 +26,8 @@ Scalability, reliability, SEO, low running cost. More build effort is acceptable
 - Catalogue and product pages are statically generated or incrementally regenerated, with `Product` JSON-LD, sitemap and fast LCP (target under 2.5 s on mobile).
 - Orders are created from a verified payment webhook, never from the browser redirect. Verify signatures. Handlers must be idempotent.
 - Prices are stored as integer kobo (NGN).
-- Prescription data is sensitive: encrypt, restrict access, log access. Legal review for Nigerian data protection is pending.
+- Prescription data is sensitive: encrypted with AES-256-GCM before storage, readable only by signed-in admins through `/admin/prescriptions/[id]/file`, and every view is audit-logged. Never store or log a prescription in plaintext. Legal review (NDPA 2023) is pending.
+- Every admin action writes `admin_audit_log` (who, what, when, IP, device), ideally in the same transaction as the change. Each admin page/action checks the session itself; Proxy only does a fast cookie redirect.
 - WCAG 2.2 AA. Fit verdict uses icon + label + colour, never colour alone. Respect `prefers-reduced-motion`.
 - Ask before adding any dependency or service with recurring cost.
 
@@ -63,6 +64,7 @@ Brand direction A (11 Dec 2026, on trial; if Tosin dislikes it, refresh the bran
 - `npm run db:generate`: write a SQL migration into `drizzle/` from changes in `src/db/schema.ts` (read it before applying)
 - `npm run db:migrate`: apply pending migrations. `npm run db:seed`: load the starting catalogue (safe to re-run; never overwrites stock). `npm run db:studio`: browse data
 - Payments (local): put `PAYSTACK_SECRET_KEY=sk_test_...` in `.env.local`. Webhooks need a public URL: run `ngrok http 3000` and set `https://<ngrok-host>/api/webhooks/paystack` as the test webhook URL in the Paystack dashboard. `PAYSTACK_API_BASE` exists only to point tests at a local mock; never set it in production
+- `npm run admin:invite -- email@example.com "Full Name"`: create an admin (if new) and print a one-time, 24-hour invite link that registers their first passkey. Also the recovery path if someone loses every device
 - `npm run build` / `npm start`: production build and server. The build reads the catalogue from the database, so Postgres must be running
 - `npm run lint`, `npm run typecheck`
 - No test runner yet
@@ -73,10 +75,10 @@ Brand direction A (11 Dec 2026, on trial; if Tosin dislikes it, refresh the bran
 - `src/lib/catalogue/queries.ts`: cached reads (`"use cache"`, tag `catalogue`, refresh hourly). After an admin edit, call `revalidateTag(CATALOGUE_TAG, "max")`
 - `src/lib/catalogue/products.ts`: catalogue types and helpers (product = one shape in several colourways; `frameFor` builds the FrameSpec)
 - `src/lib/catalogue/lenses.ts`: lens types, page links and "included with every pair" (placeholder); lens prices live in the database
-- `src/app/eyeglasses/`, `src/app/sunglasses/`: thin route files (one folder per category, so unknown top-level URLs are real 404s) over shared modules in `src/app/_catalogue/` (listing, product page, share image). Filters run client-side over a static page (`product-browser.tsx`); product UI in `src/components/product/product-view.tsx`
+- `src/app/(store)/eyeglasses/`, `src/app/(store)/sunglasses/`: thin route files (one folder per category, so unknown top-level URLs are real 404s) over shared modules in `src/app/(store)/_catalogue/` (listing, product page, share image). Filters run client-side over a static page (`product-browser.tsx`); product UI in `src/components/product/product-view.tsx`
 - `src/proxy.ts`: real 404 for unknown product slugs (a cached DB check before streaming starts; lets requests through if the DB is down)
 - `src/app/lenses/*`: lens hub and the photochromic, blue-light and computer-glasses pages (shared blocks in `src/components/lenses/`)
-- `src/app/_catalogue/product-image.tsx`: build-time PNG (next/og) for link previews and structured data; `use cache` keeps it static under Cache Components
+- `src/app/(store)/_catalogue/product-image.tsx`: build-time PNG (next/og) for link previews and structured data; `use cache` keeps it static under Cache Components
 - `src/lib/frames/drawing.ts`: front-view SVG of a `FrameSpec`, used until product photos exist. With `lensVars`, lens tint follows `--lens-tint` / `--lens-o` (lens previews, photochromic animation); the parent must set them (`lensStyle`)
 - `src/lib/site.ts`: `NEXT_PUBLIC_SITE_URL` (canonical, sitemap, JSON-LD) and `ALLOW_INDEXING=true` (off by default: noindex + robots disallow)
 - `src/lib/money.ts`: `formatNaira`, `koboToDecimal`
@@ -88,6 +90,13 @@ Brand direction A (11 Dec 2026, on trial; if Tosin dislikes it, refresh the bran
 - Orders are created ONLY in `src/app/api/webhooks/paystack/route.ts` → `src/lib/commerce/fulfil.ts`: signature check, re-verify with Paystack's API, amount match, row lock + unique checkout_id for idempotency, conditional stock decrement (sold out → order flagged `needs_attention`, never lost)
 - `src/lib/paystack.ts`: API client (shapes checked against PaystackOSS/openapi); `src/lib/email.ts` + `src/lib/commerce/order-email.ts`: Resend over HTTP, off until `RESEND_API_KEY` and `EMAIL_FROM` are set
 - The checkout form submits via `onSubmit` + `startTransition`, not the `action` prop, so React doesn't reset fields after a server error
+
+## Admin and prescriptions code map
+- `src/lib/auth.ts`: Better Auth config (passkeys only; invite token passed as the passkey `context`, checked in `resolveUser`, consumed in `afterVerification`; sign-ins audit-logged via `databaseHooks`). Tables `admin_users/sessions/accounts/verifications/passkeys` in `src/db/schema.ts`
+- `src/lib/admin/`: `session.ts` (`requireAdmin` for pages, `assertAdmin` for actions), `audit.ts`, `invites.ts` (hashed one-time tokens), `order-status.ts` (allowed status moves)
+- `src/app/admin/`: overview, orders, order detail (prescription review, status), team (invite, add passkey), audit log; `actions.ts` holds all admin mutations
+- Prescriptions: customer uploads on `/checkout/complete` → `src/app/api/prescriptions/upload/route.ts` (same-origin check, 10 MB, file type by magic bytes, encrypt, store) → `src/lib/prescriptions/{crypto,storage,files}.ts`. Keys `PRESCRIPTION_KEY_<ID>`, current one in `PRESCRIPTION_KEY_CURRENT` (rotation-ready)
+- Shop pages live in the `src/app/(store)/` route group (with header/footer); `/admin` has its own layout
 
 ## Try-on code map
 - `src/components/tryon/try-on-dialog.tsx`: "Try on virtually" button and modal on product pages; mounts the launcher only while open
