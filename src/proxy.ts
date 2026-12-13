@@ -1,5 +1,8 @@
 /**
- * Real 404s for product URLs that don't exist (e.g. /eyeglasses/nope).
+ * 1. Admin pages: no session cookie, straight to sign-in (a real redirect before
+ *    anything renders). Only a quick cookie check; every admin page and action
+ *    still verifies the session itself.
+ * 2. Real 404s for product URLs that don't exist (e.g. /eyeglasses/nope).
  *
  * Why: with Cache Components, a product page that wasn't prerendered streams
  * its shell first, so notFound() inside the page can only add a noindex tag to
@@ -12,11 +15,12 @@
  *   page still serves (a shop that stays up beats a perfect status code).
  */
 
+import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse, type NextRequest } from "next/server";
 import postgres from "postgres";
 
 export const config = {
-  matcher: ["/eyeglasses/:slug", "/sunglasses/:slug"],
+  matcher: ["/eyeglasses/:slug", "/sunglasses/:slug", "/admin/:path*"],
 };
 
 const TTL_MS = 60_000;
@@ -47,8 +51,16 @@ async function productExists(category: string, slug: string): Promise<boolean> {
   return exists;
 }
 
+const ADMIN_PUBLIC = new Set(["/admin/sign-in", "/admin/setup"]);
+
 export async function proxy(request: NextRequest) {
-  const [category, slug] = request.nextUrl.pathname.split("/").filter(Boolean);
+  const { pathname } = request.nextUrl;
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    if (ADMIN_PUBLIC.has(pathname) || getSessionCookie(request)) return NextResponse.next();
+    return NextResponse.redirect(new URL("/admin/sign-in", request.url));
+  }
+
+  const [category, slug] = pathname.split("/").filter(Boolean);
   if (!process.env.DATABASE_URL || Date.now() < skipChecksUntil) return NextResponse.next();
   let decoded: string;
   try {

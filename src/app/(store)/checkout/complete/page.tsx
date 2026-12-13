@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { ClearCartOnPaid, RefreshWhilePending } from "@/components/cart/payment-status-helpers";
+import { PrescriptionUpload } from "@/components/cart/prescription-upload";
 import { buttonClass } from "@/components/ui/button";
 import { db } from "@/db";
 import { checkouts, orders } from "@/db/schema";
@@ -54,7 +55,7 @@ async function Status({ searchParams }: { searchParams: PageProps<"/checkout/com
 
   const order = await db.query.orders.findFirst({
     where: eq(orders.checkoutId, checkout.id),
-    with: { items: true },
+    with: { items: true, prescriptions: { orderBy: (p, { asc }) => [asc(p.createdAt)] } },
   });
 
   if (order) {
@@ -73,10 +74,11 @@ async function Status({ searchParams }: { searchParams: PageProps<"/checkout/com
           <h1 className="font-serif text-4xl tracking-tight sm:text-5xl">Thank you. Order {number} is in.</h1>
           <p className="text-lg text-stone">
             {order.prescriptionRequired
-              ? "Next, we need your prescription. We'll email you a secure link to send it; we start making your lenses once we've checked it."
-              : "We're preparing your order and will email you when it ships."}
+              ? "Next, we need your prescription. Send it below; we start making your lenses once we've checked it."
+              : "We're preparing your order and will let you know when it ships."}
           </p>
         </div>
+        {order.prescriptionRequired && <PrescriptionSection order={order} />}
         <section aria-labelledby="items-heading" className="rounded-3xl bg-panel p-6">
           <h2 id="items-heading" className="font-serif text-2xl">
             Your order
@@ -146,5 +148,58 @@ function Message({ title, body, children }: { title: string; body: string; child
       <p className="max-w-prose text-lg text-stone">{body}</p>
       {children && <div className="flex flex-wrap gap-3">{children}</div>}
     </div>
+  );
+}
+
+type OrderWithPrescriptions = NonNullable<
+  Awaited<ReturnType<typeof db.query.orders.findFirst<{ with: { prescriptions: true } }>>>
+>;
+
+const dateFmt = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+
+/** The customer's view of their prescription: what we've received, what we decided, and the upload form. */
+function PrescriptionSection({ order }: { order: OrderWithPrescriptions }) {
+  const list = order.prescriptions;
+  const approved = list.some((p) => p.status === "approved");
+  const waiting = list.some((p) => p.status === "submitted");
+  const lastRejected = [...list].reverse().find((p) => p.status === "rejected");
+  const canUpload = order.status === "awaiting_prescription";
+
+  return (
+    <section aria-labelledby="rx-heading" className="flex flex-col gap-5 rounded-3xl border-2 border-ink p-6">
+      <h2 id="rx-heading" className="font-serif text-2xl">
+        Your prescription
+      </h2>
+      {approved ? (
+        <p>We&apos;ve checked your prescription. Your lenses are being made.</p>
+      ) : waiting ? (
+        <p>
+          Thank you, we&apos;ve received it. We&apos;ll check it and contact you at {order.email} if we need
+          anything else.
+        </p>
+      ) : lastRejected ? (
+        <div role="alert" className="flex flex-col gap-1">
+          <p className="font-medium">We couldn&apos;t use the prescription you sent.</p>
+          {lastRejected.reviewNote && <p className="text-stone">{lastRejected.reviewNote}</p>}
+          <p className="text-stone">Please send another below.</p>
+        </div>
+      ) : (
+        <p className="text-stone">
+          Send a photo or PDF of a recent prescription from your optometrist. It&apos;s encrypted as soon as it
+          arrives, and only the people who check prescriptions can see it.
+        </p>
+      )}
+      {list.length > 0 && (
+        <ul className="flex flex-col gap-1 text-sm text-stone">
+          {list.map((p, i) => (
+            <li key={p.id}>
+              File {i + 1}, sent {dateFmt.format(p.createdAt)}:{" "}
+              {p.status === "submitted" ? "being checked" : p.status === "approved" ? "approved" : "not usable"}
+            </li>
+          ))}
+        </ul>
+      )}
+      {canUpload && !approved && <PrescriptionUpload reference={order.reference} hasPrevious={list.length > 0} />}
+    </section>
   );
 }

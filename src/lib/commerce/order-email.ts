@@ -27,7 +27,7 @@ export async function sendOrderConfirmation(orderId: string) {
     total: formatNaira(i.lineTotalKobo),
   }));
   const next = order.prescriptionRequired
-    ? "Next, we'll need your prescription. We'll email you a secure link to send it (a recent prescription from an optometrist). We start making your lenses once we've checked it."
+    ? "Next, we need your prescription: a recent one from your optometrist. Send a photo or PDF using the order link below. We start making your lenses once we've checked it."
     : "We're preparing your order now and will email you when it ships.";
   const statusUrl = absoluteUrl(`/checkout/complete?reference=${encodeURIComponent(order.reference)}`);
 
@@ -54,7 +54,7 @@ export async function sendOrderConfirmation(orderId: string) {
 <tr><td style="padding:8px 0">Delivery</td><td style="padding:8px 0;text-align:right">${esc(formatNaira(order.deliveryKobo))}</td></tr>
 <tr><td style="padding:8px 0;font-weight:600">Total paid</td><td style="padding:8px 0;text-align:right;font-weight:600">${esc(formatNaira(order.totalKobo))}</td></tr></table>
 <p>${esc(next)}</p>
-<p><a href="${esc(statusUrl)}" style="color:#c8320a">View your order status</a></p>
+<p><a href="${esc(statusUrl)}" style="color:#c8320a">${order.prescriptionRequired ? "Send your prescription and see your order" : "View your order status"}</a></p>
 </div>`;
 
   const sent = await sendEmail({ to: order.email, subject: `Your Eyesthetics order ${number}`, html, text });

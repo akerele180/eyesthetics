@@ -47,3 +47,6 @@ next-env.d.ts
 
 # next dev --experimental-https
 /certificates/
+
+# encrypted prescription files (local development storage)
+/storage/
