@@ -51,23 +51,23 @@ async function Overview() {
     <div className="flex flex-col gap-12">
       <AccountTitle sub={`Signed in as ${user.email}.`}>{first ? `Hello, ${first}` : "Your account"}</AccountTitle>
 
-      <ul className="grid gap-3 sm:grid-cols-3">
+      <ul className="grid grid-cols-3 gap-2 sm:gap-3">
         {tiles.map(({ href, label, value, icon: Icon }) => (
           <li key={href}>
             <Link
               href={href}
-              className="group flex items-center justify-between gap-3 rounded-[1.5rem] border border-line p-5 transition-colors hover:bg-panel focus-visible:outline-2 focus-visible:outline-ink"
+              className="group flex h-full items-center justify-between gap-3 rounded-[1.25rem] border border-line p-3 transition-colors hover:bg-panel focus-visible:outline-2 focus-visible:outline-ink sm:rounded-[1.5rem] sm:p-5"
             >
-              <span className="flex items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-full bg-panel text-brand group-hover:bg-surface">
-                  <Icon size={20} />
+              <span className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+                <span className="flex size-9 items-center justify-center rounded-full bg-panel text-brand group-hover:bg-surface sm:size-10">
+                  <Icon size={18} />
                 </span>
                 <span>
                   <span className="block font-display text-2xl leading-none">{value}</span>
-                  <span className="text-sm text-stone">{label}</span>
+                  <span className="text-xs text-stone sm:text-sm">{label}</span>
                 </span>
               </span>
-              <IconArrowRight size={18} className="text-accent-strong" />
+              <IconArrowRight size={18} className="hidden shrink-0 text-accent-strong sm:block" />
             </Link>
           </li>
         ))}

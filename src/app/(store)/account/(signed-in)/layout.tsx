@@ -13,8 +13,10 @@ export const metadata: Metadata = {
 /** Account chrome. Each page checks the session itself (Proxy only does a quick cookie redirect). */
 export default function AccountLayout({ children }: LayoutProps<"/account">) {
   return (
-    <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-8 sm:py-12 lg:grid-cols-[15rem_1fr] lg:gap-14">
-      <aside className="lg:sticky lg:top-28 lg:self-start">
+    // grid-cols-1 (minmax(0, 1fr)) and min-w-0: without them the scrolling
+    // section links stretch the column, and the page, past the phone's width.
+    <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-8 px-4 py-8 sm:py-12 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14">
+      <aside className="min-w-0 lg:sticky lg:top-28 lg:self-start">
         <AccountNav />
       </aside>
       <div className="min-w-0">{children}</div>

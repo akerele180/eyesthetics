@@ -14,20 +14,20 @@ const LINKS = [
   { href: "/account/settings", label: "Settings", icon: IconSettings },
 ];
 
-/** Account sections: a scrollable pill row on phones, a side list on desktop. */
+/** Account sections: a 3 × 2 grid of tiles on phones (all visible, current one obvious), a side list on desktop. */
 export function AccountNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Account" className="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:overflow-visible lg:px-0 rail">
-      <ul className="flex gap-2 lg:flex-col lg:gap-1">
+    <nav aria-label="Account">
+      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:flex lg:flex-col lg:gap-1">
         {LINKS.map(({ href, label, icon: Icon }) => {
           const current = href === "/account" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
           return (
-            <li key={href} className="shrink-0">
+            <li key={href} className="min-w-0">
               <Link
                 href={href}
                 aria-current={current ? "page" : undefined}
-                className="flex min-h-11 items-center gap-3 rounded-full border border-line px-4 text-sm font-semibold whitespace-nowrap transition-colors hover:bg-panel focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-surface lg:rounded-2xl lg:border-transparent lg:px-4 lg:text-base"
+                className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border border-line px-1 py-2 text-center text-xs font-semibold transition-colors hover:bg-panel focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-surface lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:border-transparent lg:px-4 lg:py-0 lg:text-left lg:text-base"
               >
                 <Icon size={20} />
                 {label}
