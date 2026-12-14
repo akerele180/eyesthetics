@@ -3,16 +3,17 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { OrderCard } from "@/components/account/order-card";
-import { AccountLoading, AccountTitle, Empty } from "@/components/account/ui";
+import { AccountTitle, Empty } from "@/components/account/ui";
 import { buttonClass } from "@/components/ui/button";
 import { listOrders } from "@/lib/account/orders";
 import { requireCustomer } from "@/lib/account/session";
+import { AccountSkeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { title: "Orders" };
 
 export default function OrdersPage() {
   return (
-    <Suspense fallback={<AccountLoading />}>
+    <Suspense fallback={<AccountSkeleton label="Loading your orders" />}>
       <Orders />
     </Suspense>
   );

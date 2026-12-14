@@ -2,15 +2,16 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { AddressBook } from "@/components/account/address-book";
-import { AccountLoading, AccountTitle } from "@/components/account/ui";
+import { AccountTitle } from "@/components/account/ui";
 import { listAddresses } from "@/lib/account/addresses";
 import { requireCustomer } from "@/lib/account/session";
+import { AccountSkeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { title: "Addresses" };
 
 export default function AddressesPage() {
   return (
-    <Suspense fallback={<AccountLoading />}>
+    <Suspense fallback={<AccountSkeleton label="Loading your addresses" />}>
       <Addresses />
     </Suspense>
   );

@@ -88,6 +88,8 @@ Source of truth: Eyesthetics 2.0 brand kit (Google Drive "EYESTHETICS 2.0"; `doc
 - `src/lib/money.ts`: `formatNaira`, `koboToDecimal`
 - `src/components/ui/button.ts`: shared button classes (primary red-orange, secondary, inverse)
 - Cache Components is on: no `new Date()` or other runtime data in prerendered server components
+- Loading states: every `<Suspense>` around request-time data uses a skeleton from `src/components/ui/skeleton.tsx` (shaped like the content, announced once, pulse off under reduced motion), never bare text. Anything reading the browser bag waits for `useCartReady()` so it never flashes "Your bag is empty"
+- After a mutation, confirm in the UI immediately and run `router.refresh()` inside `startTransition`; don't make people wait for the refresh to see that it worked
 
 ## Checkout code map
 - Flow: lens configurator (`src/components/product/lens-configurator.tsx`) adds to a localStorage bag (`src/components/cart/cart-store.ts`) → `/bag` → `/checkout` → server action `src/app/checkout/actions.ts` (validates, re-prices from the DB via `src/lib/commerce/pricing.ts`, saves a pending `checkouts` row, redirects to Paystack) → Paystack → `/checkout/complete` (read-only status page)
@@ -112,7 +114,7 @@ Source of truth: Eyesthetics 2.0 brand kit (Google Drive "EYESTHETICS 2.0"; `doc
 - `src/lib/admin/`: `session.ts` (`requireAdmin` for pages, `assertAdmin` for actions), `audit.ts`, `invites.ts` (hashed one-time tokens), `order-status.ts` (allowed status moves)
 - Admin passkeys only work on the BETTER_AUTH_URL origin; `/admin/sign-in` on any other address says so and links there
 - `src/app/admin/`: overview, orders, order detail (prescription review, status), team (invite, add passkey), audit log; `actions.ts` holds all admin mutations
-- Prescriptions: customer uploads on `/checkout/complete` → `src/app/api/prescriptions/upload/route.ts` (same-origin check, 10 MB, file type by magic bytes, encrypt, store) → `src/lib/prescriptions/{crypto,storage,files}.ts`. Keys `PRESCRIPTION_KEY_<ID>`, current one in `PRESCRIPTION_KEY_CURRENT` (rotation-ready)
+- Prescriptions: customer uploads on `/checkout/complete` (XHR for real progress and cancel; photos over 1.5 MB are shrunk in the browser to 2,400 px JPEG, which also strips EXIF/GPS: `src/lib/prescriptions/shrink-image.ts`) → `src/app/api/prescriptions/upload/route.ts` (same-origin check, 10 MB, file type by magic bytes, encrypt, store) → `src/lib/prescriptions/{crypto,storage,files}.ts`. Keys `PRESCRIPTION_KEY_<ID>`, current one in `PRESCRIPTION_KEY_CURRENT` (rotation-ready)
 - Shop pages live in the `src/app/(store)/` route group (with header/footer); `/admin` has its own layout. Home sections: `src/components/home/`
 
 ## Try-on code map

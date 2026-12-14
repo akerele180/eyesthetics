@@ -7,6 +7,7 @@ import { LogoMark } from "@/components/brand/logo";
 import { safeNext } from "@/lib/account/next-path";
 import { getCustomer } from "@/lib/account/session";
 import { googleSignInEnabled } from "@/lib/customer-auth";
+import { FormSkeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -39,7 +40,7 @@ export default function SignInPage({ searchParams }: PageProps<"/account/sign-in
         <p className="relative mt-10 text-sm text-surface/75">No passwords. Guests can still check out without an account.</p>
       </div>
       <div className="mx-auto w-full max-w-md">
-        <Suspense fallback={<p className="text-stone">Loading…</p>}>
+        <Suspense fallback={<FormSkeleton label="Loading sign-in" />}>
           <SignIn searchParams={searchParams} />
         </Suspense>
       </div>

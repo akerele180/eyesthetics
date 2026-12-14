@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useMemo } from "react";
 
 import { buttonClass } from "@/components/ui/button";
+import { BagSkeleton } from "@/components/ui/skeleton";
 import { productPath } from "@/lib/catalogue/products";
 import { MAX_QUANTITY, type CartItem } from "@/lib/commerce/types";
 import { frameSvg } from "@/lib/frames/drawing";
 import { formatNaira } from "@/lib/money";
 
-import { cartCount, cartSubtotal, removeFromCart, setQuantity, useCart } from "./cart-store";
+import { cartCount, cartSubtotal, removeFromCart, setQuantity, useCart, useCartReady } from "./cart-store";
 
 function LineDrawing({ item }: { item: CartItem }) {
   // The drawing comes from our own frame spec, so the markup is trusted.
@@ -19,8 +20,10 @@ function LineDrawing({ item }: { item: CartItem }) {
 
 export function BagView() {
   const items = useCart();
+  const ready = useCartReady();
   const count = cartCount(items);
 
+  if (!ready) return <BagSkeleton />;
   if (items.length === 0) {
     return (
       <div className="flex flex-col items-start gap-6 py-10">

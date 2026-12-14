@@ -86,9 +86,9 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocused(false);
       }}
-      className="relative -mt-[76px] px-2 pt-2 sm:px-3 sm:pt-3"
+      className="relative -mt-[76px]"
     >
-      <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-hero-from via-brand to-hero-to text-surface sm:rounded-[2.5rem]">
+      <div className="relative overflow-hidden bg-gradient-to-br from-hero-from via-brand to-hero-to text-surface">
         {/* Soft light, behind everything */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           <div className="absolute -top-40 -left-24 size-[34rem] rounded-full bg-surface/10 blur-3xl" />

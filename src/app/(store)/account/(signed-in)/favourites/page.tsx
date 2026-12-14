@@ -2,19 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { AccountLoading, AccountTitle, Empty } from "@/components/account/ui";
+import { AccountTitle, Empty } from "@/components/account/ui";
 import { ProductCard } from "@/components/catalogue/product-card";
 import { buttonClass } from "@/components/ui/button";
 import { listFavouriteKeys } from "@/lib/account/favourites";
 import { requireCustomer } from "@/lib/account/session";
 import { getProducts } from "@/lib/catalogue/queries";
 import type { Product } from "@/lib/catalogue/products";
+import { AccountSkeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { title: "Favourites" };
 
 export default function FavouritesPage() {
   return (
-    <Suspense fallback={<AccountLoading />}>
+    <Suspense fallback={<AccountSkeleton label="Loading your favourites" />}>
       <Favourites />
     </Suspense>
   );

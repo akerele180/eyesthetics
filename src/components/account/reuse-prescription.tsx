@@ -1,17 +1,29 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 
 import { reusePrescriptionAction } from "@/app/(store)/account/actions";
 import { buttonClass } from "@/components/ui/button";
-import { IconDocument } from "@/components/ui/icons";
+import { IconCheck, IconDocument } from "@/components/ui/icons";
 
 /** Send one of the shopper's saved prescriptions with this order (we still check it). */
 export function ReusePrescription({ reference, saved }: { reference: string; saved: { id: string; label: string }[] }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [sent, setSent] = useState(false);
+  const [, startRefresh] = useTransition();
+  if (sent) {
+    return (
+      <p role="status" className="flex items-center gap-3 rounded-2xl bg-panel p-5 font-semibold">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-surface">
+          <IconCheck size={18} />
+        </span>
+        Sent with this order. Updating…
+      </p>
+    );
+  }
   return (
     <div className="flex flex-col gap-3 rounded-2xl bg-panel p-5">
       <p className="font-semibold">Use a prescription saved in your account</p>
@@ -31,7 +43,8 @@ export function ReusePrescription({ reference, saved }: { reference: string; sav
                 const res = await reusePrescriptionAction(s.id, reference).catch(() => ({ error: "That didn't work. Please try again." }));
                 setBusy(null);
                 if (res.error) return setError(res.error);
-                router.refresh();
+                setSent(true);
+                startRefresh(() => router.refresh());
               }}
               className={buttonClass("primary", "md")}
             >

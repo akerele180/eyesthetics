@@ -2,17 +2,18 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { ForgetPrescriptionButton } from "@/components/account/forget-prescription-button";
-import { AccountLoading, AccountTitle, Empty, dateShort } from "@/components/account/ui";
+import { AccountTitle, Empty, dateShort } from "@/components/account/ui";
 import { IconCheck, IconDocument, IconLock } from "@/components/ui/icons";
 import { listSavedPrescriptions } from "@/lib/account/prescriptions";
 import { requireCustomer } from "@/lib/account/session";
 import { orderNumberLabel } from "@/lib/commerce/order-email";
+import { AccountSkeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { title: "Prescriptions" };
 
 export default function PrescriptionsPage() {
   return (
-    <Suspense fallback={<AccountLoading />}>
+    <Suspense fallback={<AccountSkeleton label="Loading your prescriptions" />}>
       <Prescriptions />
     </Suspense>
   );

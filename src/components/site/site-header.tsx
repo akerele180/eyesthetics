@@ -24,7 +24,8 @@ export async function SiteHeader() {
       >
         Skip to content
       </a>
-      <p className="relative z-50 bg-ink px-4 py-2 text-center text-[13px] font-medium text-surface">
+      {/* Hidden for now (Tosin, 14 Dec 2026). Remove `hidden` to bring it back. */}
+      <p className="relative z-50 hidden bg-ink px-4 py-2 text-center text-[13px] font-medium text-surface">
         <span aria-hidden="true" className="mr-2 inline-block size-1.5 -translate-y-px rounded-full bg-accent" />
         Try any frame on your face, live, from its product page.{" "}
         <Link href="/eyeglasses" className="underline decoration-accent decoration-2 underline-offset-4 hover:decoration-surface">

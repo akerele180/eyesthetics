@@ -60,6 +60,15 @@ export function useCart() {
   return useSyncExternalStore(subscribe, read, () => EMPTY);
 }
 
+const noop = () => () => {};
+/**
+ * False on the server and during hydration, when the stored bag can't be read
+ * yet. Pages use it to show a placeholder instead of a wrong "Your bag is empty".
+ */
+export function useCartReady() {
+  return useSyncExternalStore(noop, () => true, () => false);
+}
+
 export const cartCount = (items: CartItem[]) => items.reduce((n, i) => n + i.quantity, 0);
 export const cartSubtotal = (items: CartItem[]) =>
   items.reduce((sum, i) => sum + i.display.unitPriceKobo * i.quantity, 0);

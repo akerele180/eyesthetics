@@ -5,6 +5,7 @@ import { CheckoutForm, type CheckoutAccount } from "@/components/cart/checkout-f
 import { listAddresses } from "@/lib/account/addresses";
 import { getCustomer } from "@/lib/account/session";
 import { getDeliveryZones } from "@/lib/catalogue/queries";
+import { CheckoutSkeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = {
   title: "Checkout",
@@ -16,7 +17,7 @@ export default function CheckoutPage() {
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:py-14">
       <h1 className="font-display text-4xl tracking-tight sm:text-5xl">Checkout</h1>
       <div className="mt-8">
-        <Suspense fallback={<p className="text-stone">Loading checkout…</p>}>
+        <Suspense fallback={<CheckoutSkeleton />}>
           <Checkout />
         </Suspense>
       </div>

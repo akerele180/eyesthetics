@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { PasskeySetup } from "@/components/admin/passkey-buttons";
 import { findValidInvite } from "@/lib/admin/invites";
+import { FormSkeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { title: "Set up your sign-in" };
 
@@ -10,7 +11,7 @@ export default function SetupPage({ searchParams }: PageProps<"/admin/setup">) {
   return (
     <div className="mx-auto flex max-w-md flex-col gap-6 py-12">
       <h1 className="font-display text-4xl tracking-tight">Set up your sign-in</h1>
-      <Suspense fallback={<p className="text-stone">Checking your invite…</p>}>
+      <Suspense fallback={<FormSkeleton label="Checking your invite" />}>
         <Invite searchParams={searchParams} />
       </Suspense>
     </div>

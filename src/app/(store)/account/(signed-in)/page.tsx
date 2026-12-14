@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { OrderCard } from "@/components/account/order-card";
-import { AccountLoading, AccountTitle, Empty } from "@/components/account/ui";
+import { AccountTitle, Empty } from "@/components/account/ui";
 import { ProductCard } from "@/components/catalogue/product-card";
 import { buttonClass } from "@/components/ui/button";
 import { IconArrowRight, IconDocument, IconHeart, IconMapPin } from "@/components/ui/icons";
@@ -14,12 +14,13 @@ import { listOrders } from "@/lib/account/orders";
 import { listSavedPrescriptions } from "@/lib/account/prescriptions";
 import { requireCustomer } from "@/lib/account/session";
 import { suggestionsFor } from "@/lib/account/suggestions";
+import { AccountSkeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { title: "Overview" };
 
 export default function AccountHome() {
   return (
-    <Suspense fallback={<AccountLoading />}>
+    <Suspense fallback={<AccountSkeleton label="Loading your account" />}>
       <Overview />
     </Suspense>
   );

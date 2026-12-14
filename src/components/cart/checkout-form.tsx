@@ -9,7 +9,9 @@ import { NIGERIAN_STATES, isNigerianState, zoneForState, type DeliveryZone } fro
 import { displayPhone } from "@/lib/commerce/phone";
 import { formatNaira } from "@/lib/money";
 
-import { cartSubtotal, repriceCart, useCart } from "./cart-store";
+import { CheckoutSkeleton } from "@/components/ui/skeleton";
+
+import { cartSubtotal, repriceCart, useCart, useCartReady } from "./cart-store";
 
 const input =
   "min-h-12 w-full rounded-xl border border-ink/25 bg-surface px-4 text-base aria-[invalid=true]:border-2 aria-[invalid=true]:border-error focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink";
@@ -76,6 +78,8 @@ export function CheckoutForm({ zones, account }: { zones: DeliveryZone[]; accoun
   const total = subtotal + (zone?.feeKobo ?? 0);
   const fe = state.fieldErrors ?? {};
 
+  const ready = useCartReady();
+  if (!ready) return <CheckoutSkeleton />;
   if (items.length === 0) {
     return (
       <div className="flex flex-col items-start gap-6 py-10">

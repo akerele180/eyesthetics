@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { ORDER_STATUS_LABEL, type OrderStatus } from "@/lib/admin/order-status";
+import { AdminSkeleton } from "@/components/ui/skeleton";
 
 /** Small shared pieces for admin pages. */
 
@@ -42,8 +43,9 @@ export function PageTitle({ children, sub }: { children: ReactNode; sub?: ReactN
   );
 }
 
+/** Placeholder while an admin page loads its data. */
 export function Loading() {
-  return <p className="text-stone" aria-busy="true">Loading…</p>;
+  return <AdminSkeleton />;
 }
 
 export const orderLink = (id: string) => `/admin/orders/${id}`;

@@ -33,7 +33,8 @@ const PROMISES = [
 export function SiteFooter() {
   return (
     <footer className="mt-auto bg-ink text-surface">
-      <section aria-labelledby="newsletter-heading" className="px-2 pt-2 sm:px-3 sm:pt-3">
+      {/* Hidden for now (Tosin, 14 Dec 2026). Remove `hidden` to bring it back. */}
+      <section aria-labelledby="newsletter-heading" className="hidden px-2 pt-2 sm:px-3 sm:pt-3">
         <div className="relative mx-auto grid max-w-[calc(80rem+1.5rem)] items-center gap-8 overflow-hidden rounded-[2rem] bg-gradient-to-br from-hero-from via-brand to-hero-to px-6 py-10 sm:rounded-[2.5rem] sm:px-10 sm:py-14 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           <div aria-hidden="true" className="pointer-events-none absolute -right-24 -bottom-32 size-[26rem] rounded-full bg-accent/25 blur-3xl" />
           <div aria-hidden="true" className="pointer-events-none absolute -top-24 -left-16 size-80 rounded-full bg-surface/10 blur-3xl" />

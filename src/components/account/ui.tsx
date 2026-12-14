@@ -23,7 +23,3 @@ export function Empty({ title, children, action }: { title: string; children: Re
 }
 
 export const dateShort = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", year: "numeric" });
-
-export function AccountLoading() {
-  return <p className="text-stone">Loading…</p>;
-}

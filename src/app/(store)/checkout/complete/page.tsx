@@ -15,6 +15,7 @@ import { orderNumberLabel } from "@/lib/commerce/order-email";
 import { emailConfigured } from "@/lib/email";
 import { USAGE_LABEL } from "@/lib/commerce/types";
 import { formatNaira } from "@/lib/money";
+import { OrderStatusSkeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = {
   title: "Order status",
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
 export default function CompletePage({ searchParams }: PageProps<"/checkout/complete">) {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:py-16">
-      <Suspense fallback={<p className="text-stone">Checking your payment…</p>}>
+      <Suspense fallback={<OrderStatusSkeleton />}>
         <Status searchParams={searchParams} />
       </Suspense>
     </div>

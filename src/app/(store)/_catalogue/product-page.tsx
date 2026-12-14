@@ -264,7 +264,8 @@ export async function ProductPage({ category, slug }: { category: Category; slug
  */
 export function ProductSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading frame" className="mx-auto w-full max-w-7xl px-4 py-6 sm:py-10">
+    <div role="status" aria-busy="true" className="mx-auto w-full max-w-7xl px-4 py-6 sm:py-10">
+      <span className="sr-only">Loading frame</span>
       <div className="mb-6 h-4 w-40 rounded bg-panel" />
       <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:gap-x-14">
         <div className="aspect-[4/3] rounded-3xl bg-panel motion-safe:animate-pulse" />

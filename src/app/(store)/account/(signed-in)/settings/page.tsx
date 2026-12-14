@@ -3,18 +3,19 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { DeleteAccount, LinkGoogle, NameForm, Passkeys, SignOutButtons } from "@/components/account/settings-controls";
-import { AccountLoading, AccountTitle } from "@/components/account/ui";
+import { AccountTitle } from "@/components/account/ui";
 import { IconCheck } from "@/components/ui/icons";
 import { db } from "@/db";
 import { customerAccounts, customerPasskeys } from "@/db/schema";
 import { requireCustomer } from "@/lib/account/session";
 import { googleSignInEnabled } from "@/lib/customer-auth";
+import { AccountSkeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { title: "Settings" };
 
 export default function SettingsPage() {
   return (
-    <Suspense fallback={<AccountLoading />}>
+    <Suspense fallback={<AccountSkeleton label="Loading your settings" />}>
       <Settings />
     </Suspense>
   );

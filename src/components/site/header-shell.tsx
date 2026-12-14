@@ -73,7 +73,13 @@ export function HeaderShell({ logo, menus }: { logo: ReactNode; menus: MegaMenu[
   const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header className="sticky top-0 z-40" onMouseLeave={closeSoon}>
+    <header
+      className={`sticky top-0 z-40 transition-[background-color,box-shadow] duration-300 ${
+        // Once scrolled, a frosted bar so the logo (outside the pills) never sits on page content.
+        scrolled ? "bg-surface/85 shadow-[0_8px_30px_-20px_rgb(45_27_78/0.35)] backdrop-blur-md" : ""
+      }`}
+      onMouseLeave={closeSoon}
+    >
       <div className="mx-auto grid h-[76px] w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-4">
         {/* Left: logo */}
         <Link
