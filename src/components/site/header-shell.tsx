@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
+import { AccountLink } from "@/components/account/account-link";
 import { CartLink } from "@/components/cart/cart-link";
 import { IconChevronDown } from "@/components/ui/icons";
 
@@ -74,8 +75,17 @@ export function HeaderShell({ logo, menus }: { logo: ReactNode; menus: MegaMenu[
   return (
     <header className="sticky top-0 z-40" onMouseLeave={closeSoon}>
       <div className="mx-auto grid h-[76px] w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-4">
-        {/* Left: desktop navigation pill */}
-        <nav aria-label="Main" className="hidden lg:block">
+        {/* Left: logo */}
+        <Link
+          href="/"
+          aria-label="Eyesthetics home"
+          className={`col-start-1 justify-self-start rounded-lg transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 ${light ? "text-surface focus-visible:outline-surface" : "text-ink focus-visible:outline-ink"}`}
+        >
+          {logo}
+        </Link>
+
+        {/* Centre: desktop navigation pill */}
+        <nav aria-label="Main" className="hidden justify-self-center lg:block">
           <ul className={`flex w-fit items-center gap-0.5 rounded-full border p-1 transition-colors duration-300 ${pill}`}>
             {menus.map((m) => {
               const open = openId === m.id;
@@ -114,19 +124,10 @@ export function HeaderShell({ logo, menus }: { logo: ReactNode; menus: MegaMenu[
             ))}
           </ul>
         </nav>
-        <div className="lg:hidden" />
 
-        {/* Centre: logo */}
-        <Link
-          href="/"
-          aria-label="Eyesthetics home"
-          className={`justify-self-center rounded-lg transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 ${light ? "text-surface focus-visible:outline-surface" : "text-ink focus-visible:outline-ink"}`}
-        >
-          {logo}
-        </Link>
-
-        {/* Right: bag and (phones) menu */}
-        <div className={`flex items-center gap-0.5 justify-self-end rounded-full border p-1 transition-colors duration-300 ${pill}`}>
+        {/* Right: account, bag and (phones) menu */}
+        <div className={`col-start-3 flex items-center gap-0.5 justify-self-end rounded-full border p-1 transition-colors duration-300 ${pill}`}>
+          <AccountLink light={light} />
           <CartLink light={light} />
           <MobileMenu menus={menus} plainLinks={PLAIN_LINKS} light={light} />
         </div>

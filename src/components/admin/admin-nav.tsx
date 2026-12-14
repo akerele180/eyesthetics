@@ -6,6 +6,7 @@ import { getAdmin } from "@/lib/admin/session";
 const LINKS = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/orders", label: "Orders" },
+  { href: "/admin/newsletter", label: "Newsletter" },
   { href: "/admin/team", label: "Team" },
   { href: "/admin/audit", label: "Audit log" },
 ];

@@ -4,6 +4,7 @@ import { Logo } from "@/components/brand/logo";
 import { IconCamera, IconDocument, IconLock, IconShield } from "@/components/ui/icons";
 
 import { LENS_NAV, MAIN_NAV } from "./nav-config";
+import { NewsletterSignup } from "./newsletter-signup";
 
 const linkClass =
   "rounded-sm text-surface/80 transition-colors hover:text-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface";
@@ -14,6 +15,7 @@ const COLUMNS = [
   {
     title: "Help",
     links: [
+      { href: "/account", label: "Your account" },
       { href: "/orders", label: "Find your order" },
       { href: "/orders", label: "Send your prescription" },
     ],
@@ -31,6 +33,27 @@ const PROMISES = [
 export function SiteFooter() {
   return (
     <footer className="mt-auto bg-ink text-surface">
+      <section aria-labelledby="newsletter-heading" className="px-2 pt-2 sm:px-3 sm:pt-3">
+        <div className="relative mx-auto grid max-w-[calc(80rem+1.5rem)] items-center gap-8 overflow-hidden rounded-[2rem] bg-gradient-to-br from-hero-from via-brand to-hero-to px-6 py-10 sm:rounded-[2.5rem] sm:px-10 sm:py-14 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -bottom-32 size-[26rem] rounded-full bg-accent/25 blur-3xl" />
+          <div aria-hidden="true" className="pointer-events-none absolute -top-24 -left-16 size-80 rounded-full bg-surface/10 blur-3xl" />
+          <div className="relative flex flex-col gap-4">
+            <p className="inline-flex w-fit items-center gap-2 rounded-full bg-surface/12 px-3 py-1 text-xs font-semibold tracking-[0.14em] uppercase ring-1 ring-surface/25">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
+              The newsletter
+            </p>
+            <h2 id="newsletter-heading" className="font-display text-4xl leading-[1.02] text-balance sm:text-5xl">
+              Letters worth opening.
+            </h2>
+            <p className="max-w-md text-lg text-surface/85">
+              New frames first, lenses explained in plain words, and the occasional offer. A couple of emails a month at most.
+            </p>
+          </div>
+          <div className="relative">
+            <NewsletterSignup />
+          </div>
+        </div>
+      </section>
       <div className="border-b border-surface/10">
         <ul className="mx-auto grid w-full max-w-7xl gap-x-8 gap-y-4 px-4 py-8 sm:grid-cols-2 lg:grid-cols-4">
           {PROMISES.map(({ icon: Icon, label }) => (

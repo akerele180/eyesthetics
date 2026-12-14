@@ -4,10 +4,13 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { ClearCartOnPaid, RefreshWhilePending } from "@/components/cart/payment-status-helpers";
+import { ReusePrescription } from "@/components/account/reuse-prescription";
 import { PrescriptionUpload } from "@/components/cart/prescription-upload";
 import { buttonClass } from "@/components/ui/button";
 import { db } from "@/db";
 import { checkouts, orders } from "@/db/schema";
+import { reusablePrescriptions } from "@/lib/account/prescriptions";
+import { getCustomer } from "@/lib/account/session";
 import { orderNumberLabel } from "@/lib/commerce/order-email";
 import { emailConfigured } from "@/lib/email";
 import { USAGE_LABEL } from "@/lib/commerce/types";
@@ -60,9 +63,18 @@ async function Status({ searchParams }: { searchParams: PageProps<"/checkout/com
 
   if (order) {
     const number = orderNumberLabel(order.number);
+    // The signed-in owner gets account extras: back to orders, save or reuse a prescription.
+    const session = await getCustomer();
+    const owner = session !== null && order.customerId === session.user.id;
+    const reusable = owner && order.status === "awaiting_prescription" ? await reusablePrescriptions(session.user.id) : [];
     return (
       <div className="flex flex-col gap-8">
         <ClearCartOnPaid />
+        {owner && (
+          <Link href="/account/orders" className="w-fit text-sm font-semibold underline decoration-accent decoration-2 underline-offset-4">
+            Back to your orders
+          </Link>
+        )}
         <div className="flex flex-col gap-3" role="status">
           <p className="flex items-center gap-2 text-sm font-medium tracking-wide uppercase">
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 text-accent-strong" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -78,7 +90,13 @@ async function Status({ searchParams }: { searchParams: PageProps<"/checkout/com
               : "We're preparing your order and will let you know when it ships."}
           </p>
         </div>
-        {order.prescriptionRequired && <PrescriptionSection order={order} />}
+        {order.prescriptionRequired && (
+          <PrescriptionSection
+            order={order}
+            canSave={owner}
+            reusable={reusable.map((p) => ({ id: p.id, label: `${p.mimeType === "application/pdf" ? "PDF" : "Photo"} sent ${dateFmt.format(p.createdAt)}` }))}
+          />
+        )}
         <section aria-labelledby="items-heading" className="rounded-3xl bg-panel p-6">
           <h2 id="items-heading" className="font-display text-2xl">
             Your order
@@ -158,7 +176,7 @@ type OrderWithPrescriptions = NonNullable<
 const dateFmt = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 /** The customer's view of their prescription: what we've received, what we decided, and the upload form. */
-function PrescriptionSection({ order }: { order: OrderWithPrescriptions }) {
+function PrescriptionSection({ order, canSave, reusable }: { order: OrderWithPrescriptions; canSave: boolean; reusable: { id: string; label: string }[] }) {
   const list = order.prescriptions;
   const approved = list.some((p) => p.status === "approved");
   const waiting = list.some((p) => p.status === "submitted");
@@ -199,7 +217,8 @@ function PrescriptionSection({ order }: { order: OrderWithPrescriptions }) {
           ))}
         </ul>
       )}
-      {canUpload && !approved && <PrescriptionUpload reference={order.reference} hasPrevious={list.length > 0} />}
+      {canUpload && !approved && !waiting && reusable.length > 0 && <ReusePrescription reference={order.reference} saved={reusable} />}
+      {canUpload && !approved && <PrescriptionUpload reference={order.reference} hasPrevious={list.length > 0} canSave={canSave} />}
     </section>
   );
 }

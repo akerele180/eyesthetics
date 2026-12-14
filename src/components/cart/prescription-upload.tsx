@@ -7,10 +7,11 @@ import { buttonClass } from "@/components/ui/button";
 import { ACCEPT_ATTR, MAX_PRESCRIPTION_BYTES } from "@/lib/prescriptions/files";
 
 /** Upload a prescription for a paid order. Sends to /api/prescriptions/upload. */
-export function PrescriptionUpload({ reference, hasPrevious }: { reference: string; hasPrevious: boolean }) {
+/** `canSave`: the signed-in owner of the order, who may also keep it in their account (a separate consent). */
+export function PrescriptionUpload({ reference, hasPrevious, canSave = false }: { reference: string; hasPrevious: boolean; canSave?: boolean }) {
   const router = useRouter();
   const [state, setState] = useState<{ status: "idle" | "sending" | "done"; error?: string }>({ status: "idle" });
-  const ids = { file: useId(), note: useId(), consent: useId(), error: useId(), help: useId() };
+  const ids = { file: useId(), note: useId(), consent: useId(), save: useId(), error: useId(), help: useId() };
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -74,6 +75,15 @@ export function PrescriptionUpload({ reference, hasPrevious }: { reference: stri
           check prescriptions can see it.
         </span>
       </label>
+      {canSave && (
+        <label htmlFor={ids.save} className="flex items-start gap-3">
+          <input id={ids.save} name="save" type="checkbox" value="yes" className="mt-1 size-5 accent-[var(--color-ink)]" />
+          <span className="text-sm">
+            Also save it to my account, so I can reuse it on a future order. (Optional. You can remove it from your account at
+            any time.)
+          </span>
+        </label>
+      )}
       {state.error && (
         <p id={ids.error} role="alert" className="flex items-center gap-2 font-medium text-error">
           <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">

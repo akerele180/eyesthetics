@@ -50,3 +50,5 @@ next-env.d.ts
 
 # encrypted prescription files (local development storage)
 /storage/
+
+TODO.md

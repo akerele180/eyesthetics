@@ -2,7 +2,9 @@
  * 1. Admin pages: no session cookie, straight to sign-in (a real redirect before
  *    anything renders). Only a quick cookie check; every admin page and action
  *    still verifies the session itself.
- * 2. Real 404s for product URLs that don't exist (e.g. /eyeglasses/nope).
+ * 2. Shopper account pages: same quick cookie check (the shopper cookie, not
+ *    admin's), sending guests to sign-in and back afterwards.
+ * 3. Real 404s for product URLs that don't exist (e.g. /eyeglasses/nope).
  *
  * Why: with Cache Components, a product page that wasn't prerendered streams
  * its shell first, so notFound() inside the page can only add a noindex tag to
@@ -20,7 +22,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import postgres from "postgres";
 
 export const config = {
-  matcher: ["/eyeglasses/:slug", "/sunglasses/:slug", "/admin/:path*"],
+  matcher: ["/eyeglasses/:slug", "/sunglasses/:slug", "/admin/:path*", "/account/:path*"],
 };
 
 const TTL_MS = 60_000;
@@ -52,12 +54,22 @@ async function productExists(category: string, slug: string): Promise<boolean> {
 }
 
 const ADMIN_PUBLIC = new Set(["/admin/sign-in", "/admin/setup"]);
+const ACCOUNT_PUBLIC = new Set(["/account/sign-in"]);
+/** Must match CUSTOMER_COOKIE_PREFIX in src/lib/customer-auth.ts (not imported: Proxy stays self-contained). */
+const SHOP_COOKIE_PREFIX = "eyes-shop";
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     if (ADMIN_PUBLIC.has(pathname) || getSessionCookie(request)) return NextResponse.next();
     return NextResponse.redirect(new URL("/admin/sign-in", request.url));
+  }
+
+  if (pathname === "/account" || pathname.startsWith("/account/")) {
+    if (ACCOUNT_PUBLIC.has(pathname) || getSessionCookie(request, { cookiePrefix: SHOP_COOKIE_PREFIX })) return NextResponse.next();
+    const signIn = new URL("/account/sign-in", request.url);
+    signIn.searchParams.set("next", pathname + request.nextUrl.search);
+    return NextResponse.redirect(signIn);
   }
 
   const [category, slug] = pathname.split("/").filter(Boolean);

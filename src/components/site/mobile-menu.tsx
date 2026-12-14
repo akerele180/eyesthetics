@@ -101,13 +101,19 @@ export function MobileMenu({ menus, plainLinks, light }: Props) {
                   ))}
                 </ul>
               </div>
-              <Link
-                href="/orders"
-                className="rounded-3xl bg-gradient-to-br from-hero-from to-hero-to p-6 font-semibold text-surface focus-visible:outline-2 focus-visible:outline-ink"
-              >
-                Already ordered?
-                <span className="mt-1 block text-sm font-medium text-surface/85">Find your order or send your prescription</span>
-              </Link>
+              <div className="grid gap-3">
+                <Link
+                  href="/account"
+                  className="rounded-3xl bg-gradient-to-br from-hero-from to-hero-to p-6 font-semibold text-surface focus-visible:outline-2 focus-visible:outline-ink"
+                >
+                  Your account
+                  <span className="mt-1 block text-sm font-medium text-surface/85">Orders, favourites, saved details and picks for you</span>
+                </Link>
+                <Link href="/orders" className="rounded-3xl border border-line p-5 font-semibold focus-visible:outline-2 focus-visible:outline-ink">
+                  Ordered as a guest?
+                  <span className="mt-1 block text-sm font-medium text-stone">Find your order or send your prescription</span>
+                </Link>
+              </div>
             </nav>
           </div>
         )}

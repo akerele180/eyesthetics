@@ -94,3 +94,25 @@ export const IconSearchOrder = (p: IconProps) => (
 export const IconGlasses = (p: IconProps) => (
   <Icon {...p}><circle cx="7" cy="14" r="3.5" /><circle cx="17" cy="14" r="3.5" /><path d="M10.5 13.5c1-1 2-1 3 0M3.5 13 5 8M20.5 13 19 8" /></Icon>
 );
+export const IconUser = (p: IconProps) => (
+  <Icon {...p}><circle cx="12" cy="8.5" r="3.75" /><path d="M4.75 20a7.25 7.25 0 0 1 14.5 0" /></Icon>
+);
+/** Pass `filled` for the "saved" state (the fill uses currentColor too). */
+export const IconHeart = ({ filled = false, ...p }: IconProps & { filled?: boolean }) => (
+  <Icon {...p}><path fill={filled ? "currentColor" : "none"} d="M12 20s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" /></Icon>
+);
+export const IconMapPin = (p: IconProps) => (
+  <Icon {...p}><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.4" /></Icon>
+);
+export const IconSettings = (p: IconProps) => (
+  <Icon {...p}><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></Icon>
+);
+export const IconMail = (p: IconProps) => (
+  <Icon {...p}><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" /><path d="m4.5 7.5 7.5 5.5 7.5-5.5" /></Icon>
+);
+export const IconKey = (p: IconProps) => (
+  <Icon {...p}><circle cx="8" cy="15" r="3.5" /><path d="m10.5 12.5 8-8M15.5 7.5l2 2M17.5 5.5l2 2" /></Icon>
+);
+export const IconRepeat = (p: IconProps) => (
+  <Icon {...p}><path d="M4 11V9.5A3.5 3.5 0 0 1 7.5 6H19m0 0-3-3m3 3-3 3M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5H5m0 0 3 3m-3-3 3-3" /></Icon>
+);

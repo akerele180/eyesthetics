@@ -6,6 +6,7 @@ import { startTransition, useActionState, useEffect, useState } from "react";
 import { startCheckout, type CheckoutFormState } from "@/app/(store)/checkout/actions";
 import { buttonClass } from "@/components/ui/button";
 import { NIGERIAN_STATES, isNigerianState, zoneForState, type DeliveryZone } from "@/lib/commerce/delivery";
+import { displayPhone } from "@/lib/commerce/phone";
 import { formatNaira } from "@/lib/money";
 
 import { cartSubtotal, repriceCart, useCart } from "./cart-store";
@@ -52,10 +53,18 @@ function Field({
   );
 }
 
-export function CheckoutForm({ zones }: { zones: DeliveryZone[] }) {
+export type SavedAddress = { id: string; fullName: string; phone: string; line1: string; line2: string | null; city: string; state: string };
+
+/** Signed-in shoppers: their verified email and saved addresses (the default first). */
+export type CheckoutAccount = { email: string; addresses: SavedAddress[] };
+
+export function CheckoutForm({ zones, account }: { zones: DeliveryZone[]; account?: CheckoutAccount }) {
   const items = useCart();
   const [state, formAction, pending] = useActionState<CheckoutFormState, FormData>(startCheckout, {});
-  const [region, setRegion] = useState("");
+  const saved = account?.addresses ?? [];
+  const [chosen, setChosen] = useState<string>(saved[0]?.id ?? "new");
+  const picked = saved.find((a) => a.id === chosen);
+  const [region, setRegion] = useState(picked?.state ?? "");
 
   // Prices changed on the server: show the new ones before the customer pays.
   useEffect(() => {
@@ -112,30 +121,74 @@ export function CheckoutForm({ zones }: { zones: DeliveryZone[] }) {
           </div>
         )}
 
-        <fieldset className="flex flex-col gap-5">
+        {!account && (
+          <p className="rounded-2xl bg-panel px-5 py-4 text-sm">
+            Have an account?{" "}
+            <Link href="/account/sign-in?next=/checkout" className="font-semibold underline decoration-accent decoration-2 underline-offset-4">
+              Sign in
+            </Link>{" "}
+            to use saved details and keep this order in your history. Or carry on as a guest.
+          </p>
+        )}
+
+        {saved.length > 0 && (
+          <fieldset className="flex flex-col gap-3">
+            <legend className="mb-4 font-display text-2xl">Deliver to</legend>
+            {[...saved.map((a) => ({ id: a.id, title: a.fullName, body: `${a.line1}, ${a.city}, ${a.state} · ${displayPhone(a.phone)}` })), { id: "new", title: "A new address", body: "Enter different delivery details below." }].map((o) => (
+              <label
+                key={o.id}
+                className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line p-4 transition-colors hover:border-ink/40 has-[:checked]:border-2 has-[:checked]:border-ink has-[:checked]:p-[15px] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink"
+              >
+                <input
+                  type="radio"
+                  name="savedAddress"
+                  value={o.id}
+                  checked={chosen === o.id}
+                  onChange={() => {
+                    setChosen(o.id);
+                    setRegion(saved.find((a) => a.id === o.id)?.state ?? "");
+                  }}
+                  className="mt-1 size-4 accent-[var(--color-ink)]"
+                />
+                <span>
+                  <span className="block font-semibold">{o.title}</span>
+                  <span className="block text-sm text-stone">{o.body}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        )}
+
+        <fieldset key={chosen} className="flex flex-col gap-5">
           <legend className="mb-5 font-display text-2xl">Contact</legend>
-          <Field name="email" label="Email" hint="For your receipt and order updates." error={fe.email}>
-            {(p) => <input {...p} name="email" type="email" autoComplete="email" required className={input} />}
-          </Field>
+          {account ? (
+            <Field name="email" label="Email" hint="Your account's email. Your receipt and order updates go here.">
+              {(p) => <input {...p} name="email" type="email" value={account.email} readOnly className={`${input} bg-panel text-stone`} />}
+            </Field>
+          ) : (
+            <Field name="email" label="Email" hint="For your receipt and order updates." error={fe.email}>
+              {(p) => <input {...p} name="email" type="email" autoComplete="email" required className={input} />}
+            </Field>
+          )}
           <Field name="phone" label="Phone number" hint="So the courier can reach you." error={fe.phone}>
-            {(p) => <input {...p} name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="0803 123 4567" required className={input} />}
+            {(p) => <input {...p} name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="0803 123 4567" defaultValue={picked ? displayPhone(picked.phone) : undefined} required className={input} />}
           </Field>
         </fieldset>
 
-        <fieldset className="flex flex-col gap-5">
+        <fieldset key={`d-${chosen}`} className="flex flex-col gap-5">
           <legend className="mb-5 font-display text-2xl">Delivery</legend>
           <Field name="fullName" label="Full name" error={fe.fullName}>
-            {(p) => <input {...p} name="fullName" autoComplete="name" required className={input} />}
+            {(p) => <input {...p} name="fullName" autoComplete="name" defaultValue={picked?.fullName} required className={input} />}
           </Field>
           <Field name="line1" label="Street address" error={fe.line1}>
-            {(p) => <input {...p} name="line1" autoComplete="address-line1" required className={input} />}
+            {(p) => <input {...p} name="line1" autoComplete="address-line1" defaultValue={picked?.line1} required className={input} />}
           </Field>
           <Field name="line2" label="Landmark, apartment or estate (optional)">
-            {(p) => <input {...p} name="line2" autoComplete="address-line2" className={input} />}
+            {(p) => <input {...p} name="line2" autoComplete="address-line2" defaultValue={picked?.line2 ?? undefined} className={input} />}
           </Field>
           <div className="grid gap-5 sm:grid-cols-2">
             <Field name="city" label="Town or city" error={fe.city}>
-              {(p) => <input {...p} name="city" autoComplete="address-level2" required className={input} />}
+              {(p) => <input {...p} name="city" autoComplete="address-level2" defaultValue={picked?.city} required className={input} />}
             </Field>
             <Field name="state" label="State" error={fe.state}>
               {(p) => (
@@ -160,6 +213,12 @@ export function CheckoutForm({ zones }: { zones: DeliveryZone[] }) {
               )}
             </Field>
           </div>
+          {account && chosen === "new" && (
+            <label className="flex items-start gap-3">
+              <input type="checkbox" name="saveAddress" value="yes" defaultChecked className="mt-1 size-5 accent-[var(--color-ink)]" />
+              <span className="text-sm">Save these delivery details to my account for next time.</span>
+            </label>
+          )}
         </fieldset>
       </div>
 

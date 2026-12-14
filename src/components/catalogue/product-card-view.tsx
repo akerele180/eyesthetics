@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
+import { FavouriteButton } from "@/components/account/favourite-button";
 import { IconCamera } from "@/components/ui/icons";
 
 const TONES = {
@@ -15,11 +16,14 @@ const TONES = {
 
 type Props = {
   href: string;
+  category: string;
+  slug: string;
   name: string;
   headingLevel: "h2" | "h3";
   tone: keyof typeof TONES;
   badges: string[];
   meta: string;
+  note?: string;
   price: string;
   colourways: { id: string; name: string; swatch: string; drawing: ReactNode }[];
 };
@@ -29,7 +33,7 @@ type Props = {
  * frame); the swatches are separate buttons that switch the drawing in place,
  * with a ring plus aria-pressed and the colour name in text (not colour alone).
  */
-export function ProductCardView({ href, name, headingLevel: Heading, tone, badges, meta, price, colourways }: Props) {
+export function ProductCardView({ href, category, slug, name, headingLevel: Heading, tone, badges, meta, note, price, colourways }: Props) {
   const [index, setIndex] = useState(0);
   const current = colourways[index];
 
@@ -58,6 +62,7 @@ export function ProductCardView({ href, name, headingLevel: Heading, tone, badge
             </div>
           </div>
         ))}
+        <FavouriteButton category={category} slug={slug} name={name} className="absolute top-2.5 right-2.5 z-10" />
         <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-surface/90 px-2.5 py-1 text-xs font-semibold text-ink backdrop-blur">
           <IconCamera size={15} className="text-brand" />
           Try on live
@@ -80,6 +85,12 @@ export function ProductCardView({ href, name, headingLevel: Heading, tone, badge
         <p className="text-sm text-stone">
           {meta} · <span className="text-ink">{current.name}</span>
         </p>
+        {note && (
+          <p className="flex items-start gap-2 text-sm text-ink">
+            <span aria-hidden="true" className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-accent" />
+            {note}
+          </p>
+        )}
         {colourways.length > 1 && (
           <div className="relative z-10 flex items-center gap-2">
             <div role="group" aria-label={`${name} colours`} className="-ml-1.5 flex gap-0.5">

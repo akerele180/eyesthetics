@@ -96,3 +96,14 @@ export function repriceCart(prices: Record<string, number>) {
 export function clearCart() {
   write(EMPTY);
 }
+
+/** Replace the whole bag (account sync, "Buy again"). */
+export function replaceCart(items: CartItem[]) {
+  write(items.length ? items : EMPTY);
+}
+
+/** Read the bag outside React. */
+export const currentCart = () => read();
+
+/** Listen for bag changes outside React (account sync). Returns an unsubscribe function. */
+export const onCartChange = (listener: () => void) => subscribe(listener);

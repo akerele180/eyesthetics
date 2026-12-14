@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import { buttonClass } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
@@ -12,11 +12,34 @@ function friendly(message: string | undefined) {
   return message;
 }
 
-/** Sign in with a passkey (Face ID, fingerprint or device PIN). */
-export function PasskeySignIn() {
+/**
+ * Sign in with a passkey (Face ID, fingerprint or device PIN). Passkeys belong
+ * to one web address (BETTER_AUTH_URL); on any other address the browser
+ * can't offer them, so say so and link to the right one.
+ */
+export function PasskeySignIn({ adminOrigin }: { adminOrigin: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const wrongHost = useSyncExternalStore(
+    () => () => {},
+    () => window.location.origin !== adminOrigin,
+    () => false,
+  );
+  if (wrongHost) {
+    return (
+      <div role="alert" className="flex flex-col gap-3 rounded-2xl border-2 border-error p-5">
+        <p className="font-semibold">Admin passkeys don&apos;t work on this address.</p>
+        <p className="text-sm text-stone">
+          They&apos;re tied to <span className="font-semibold text-ink">{adminOrigin}</span> (the BETTER_AUTH_URL setting). Open
+          the admin there. If that&apos;s an ngrok address, start the tunnel first with <code>ngrok http 3000</code>.
+        </p>
+        <a href={`${adminOrigin}/admin/sign-in`} className={buttonClass("primary", "md", "w-fit")}>
+          Go to the admin sign-in
+        </a>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-3">
       <button

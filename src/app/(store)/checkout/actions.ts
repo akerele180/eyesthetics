@@ -14,7 +14,10 @@ import { redirect } from "next/navigation";
 
 import { db } from "@/db";
 import { checkouts, deliveryZones } from "@/db/schema";
+import { saveAddressFromCheckout } from "@/lib/account/addresses";
+import { getCustomer } from "@/lib/account/session";
 import { isNigerianState, zoneForState } from "@/lib/commerce/delivery";
+import { normalisePhone } from "@/lib/commerce/phone";
 import { CartError, parseCart, priceCart } from "@/lib/commerce/pricing";
 import { cartItemKey } from "@/lib/commerce/types";
 import { initializeTransaction, paystackConfigured } from "@/lib/paystack";
@@ -43,20 +46,15 @@ async function returnOrigin() {
   return `${proto}://${host}`;
 }
 
-/** Accepts 080..., 0803 123 4567, +234 803..., 234803...; returns +234XXXXXXXXXX or null. */
-function normalisePhone(input: string) {
-  const digits = input.replace(/[\s()-]/g, "");
-  const m = digits.match(/^(?:\+?234|0)([789][01]\d{8})$/);
-  return m ? `+234${m[1]}` : null;
-}
-
 export async function startCheckout(_prev: CheckoutFormState, form: FormData): Promise<CheckoutFormState> {
   if (!paystackConfigured()) {
     return { error: "Payments aren't set up yet. Please try again later." };
   }
 
   const get = (k: string) => String(form.get(k) ?? "").trim();
-  const email = get("email").toLowerCase();
+  // Signed in: the order belongs to the account and uses its (verified) email.
+  const session = await getCustomer();
+  const email = session ? session.user.email.toLowerCase() : get("email").toLowerCase();
   const phoneRaw = get("phone");
   const fullName = get("fullName");
   const line1 = get("line1");
@@ -101,8 +99,13 @@ export async function startCheckout(_prev: CheckoutFormState, form: FormData): P
   }
 
   const reference = `eye-${randomBytes(12).toString("hex")}`;
+  if (session && form.get("saveAddress") === "yes") {
+    await saveAddressFromCheckout(session.user.id, { fullName, phone: phone!, line1, line2, city, state });
+  }
+
   await db.insert(checkouts).values({
     reference,
+    customerId: session?.user.id ?? null,
     email,
     phone: phone!,
     address: { fullName, line1, line2: line2 || undefined, city, state },
