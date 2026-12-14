@@ -1,5 +1,5 @@
 import { count, desc, eq } from "drizzle-orm";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Suspense } from "react";
 
 import { OrdersTable } from "@/components/admin/orders-table";

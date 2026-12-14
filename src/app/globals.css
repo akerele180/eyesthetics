@@ -135,6 +135,30 @@ body {
 }
 
 /* Progress bar with no known end (preparing, server finishing). Off under reduced motion. */
+/* Top navigation bar (src/components/ui/navigation-progress.tsx): invisible for
+   150 ms, then creeps towards 85% (never claims to be done); finishing fills
+   and fades. Reduced motion: a still bar that fades in. */
+.nav-progress-loading {
+  width: 85%;
+  animation:
+    nav-progress-in 150ms ease-out 150ms both,
+    nav-progress-creep 8s cubic-bezier(0.1, 0.6, 0.2, 1) 150ms both;
+}
+.nav-progress-finishing {
+  animation: nav-progress-finish 300ms ease-out both;
+}
+@keyframes nav-progress-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nav-progress-creep { from { width: 8%; } to { width: 85%; } }
+@keyframes nav-progress-finish {
+  0% { width: 70%; opacity: 1; }
+  60% { width: 100%; opacity: 1; }
+  100% { width: 100%; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-progress-loading { width: 100%; animation: nav-progress-in 150ms linear 150ms both; }
+  .nav-progress-finishing { width: 100%; animation: nav-progress-in 200ms linear reverse both; }
+}
+
 @keyframes indeterminate {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(300%); }

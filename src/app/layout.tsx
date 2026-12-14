@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { NavigationProgress } from "@/components/ui/navigation-progress";
 import { ALLOW_INDEXING, SITE_NAME, SITE_URL } from "@/lib/site";
 
 import "./globals.css";
@@ -41,7 +42,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       {/* Shop chrome lives in (store)/layout.tsx; the admin area has its own. */}
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <NavigationProgress />
+        {children}
+      </body>
     </html>
   );
 }

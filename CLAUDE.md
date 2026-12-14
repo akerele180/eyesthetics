@@ -89,6 +89,7 @@ Source of truth: Eyesthetics 2.0 brand kit (Google Drive "EYESTHETICS 2.0"; `doc
 - `src/components/ui/button.ts`: shared button classes (primary red-orange, secondary, inverse)
 - Cache Components is on: no `new Date()` or other runtime data in prerendered server components
 - Loading states: every `<Suspense>` around request-time data uses a skeleton from `src/components/ui/skeleton.tsx` (shaped like the content, announced once, pulse off under reduced motion), never bare text. Anything reading the browser bag waits for `useCartReady()` so it never flashes "Your bag is empty"
+- Links: import `Link` from `@/components/ui/link` (same props as `next/link`), never `next/link` directly. It feeds the top progress bar (`src/components/ui/navigation-progress.tsx`, mounted in the root layout), which shows only when a page change is actually waiting on the network. Navigations started in code: `startTransition(() => router.push(...))` + `useNavigationPending(isPending)`
 - After a mutation, confirm in the UI immediately and run `router.refresh()` inside `startTransition`; don't make people wait for the refresh to see that it worked
 
 ## Checkout code map

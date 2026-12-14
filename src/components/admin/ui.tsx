@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import type { ReactNode } from "react";
 
 import { ORDER_STATUS_LABEL, type OrderStatus } from "@/lib/admin/order-status";

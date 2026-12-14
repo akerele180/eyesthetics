@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 
 import { FrameDrawing } from "@/components/catalogue/frame-drawing";
 import { LensFinder } from "@/components/lenses/lens-finder";

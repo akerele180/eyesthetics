@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Suspense } from "react";
 
 import { ClearCartOnPaid, RefreshWhilePending } from "@/components/cart/payment-status-helpers";

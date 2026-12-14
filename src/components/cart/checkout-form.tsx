@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { startTransition, useActionState, useEffect, useState } from "react";
 
 import { startCheckout, type CheckoutFormState } from "@/app/(store)/checkout/actions";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 
 import { signOut } from "@/app/admin/actions";
 import { getAdmin } from "@/lib/admin/session";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 
 import { FrameDrawing } from "@/components/catalogue/frame-drawing";
 import { buttonClass } from "@/components/ui/button";

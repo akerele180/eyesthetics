@@ -1,7 +1,7 @@
 /** Product page shared by /eyeglasses/[slug] and /sunglasses/[slug]. */
 
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 
 import { FrameDrawing } from "@/components/catalogue/frame-drawing";

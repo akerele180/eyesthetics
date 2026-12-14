@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { buttonClass } from "@/components/ui/button";

@@ -1,7 +1,7 @@
 /** Listing page shared by /eyeglasses and /sunglasses (one route folder each, so unknown top-level URLs are real 404s). */
 
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 
 import { ProductBrowser, type FilterGroup } from "@/components/catalogue/product-browser";
 import { ProductCard } from "@/components/catalogue/product-card";
