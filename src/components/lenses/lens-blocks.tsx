@@ -145,17 +145,17 @@ export function DistanceDiagram() {
         <desc id="dd-desc">
           Reading glasses focus at about 40 cm, distance glasses at 6 metres and beyond. Computer lenses focus in between, at 50 to 80 cm, where a screen sits.
         </desc>
-        <circle cx="40" cy="110" r="22" fill="#05057a" />
-        <circle cx="48" cy="104" r="5" fill="#faf8f5" />
-        <line x1="70" y1="110" x2="460" y2="110" stroke="#6b655e" strokeWidth="2" strokeDasharray="4 6" />
+        <circle cx="40" cy="110" r="22" className="fill-ink" />
+        <circle cx="48" cy="104" r="5" className="fill-surface" />
+        <line x1="70" y1="110" x2="460" y2="110" className="stroke-stone" strokeWidth="2" strokeDasharray="4 6" />
         {zones.map((z) => (
           <g key={z.label}>
-            {z.active && <rect x={z.x - 70} y="30" width="140" height="160" rx="18" fill="#fbe4da" />}
-            <circle cx={z.x} cy="110" r={z.active ? 12 : 8} fill={z.active ? "#c8320a" : "#6b655e"} />
-            <text x={z.x} y="70" textAnchor="middle" fontSize="18" fontWeight="600" fill="#05057a">
+            {z.active && <rect x={z.x - 70} y="30" width="140" height="160" rx="18" className="fill-surface stroke-accent" strokeWidth="1.5" />}
+            <circle cx={z.x} cy="110" r={z.active ? 12 : 8} className={z.active ? "fill-accent-strong" : "fill-stone"} />
+            <text x={z.x} y="70" textAnchor="middle" fontSize="18" fontWeight="600" className="fill-ink">
               {z.label}
             </text>
-            <text x={z.x} y="160" textAnchor="middle" fontSize="14" fill="#6b655e">
+            <text x={z.x} y="160" textAnchor="middle" fontSize="14" className="fill-stone">
               {z.range}
             </text>
           </g>

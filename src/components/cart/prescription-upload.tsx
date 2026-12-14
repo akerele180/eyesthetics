@@ -75,7 +75,7 @@ export function PrescriptionUpload({ reference, hasPrevious }: { reference: stri
         </span>
       </label>
       {state.error && (
-        <p id={ids.error} role="alert" className="flex items-center gap-2 font-medium text-accent-strong">
+        <p id={ids.error} role="alert" className="flex items-center gap-2 font-medium text-error">
           <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
             <circle cx="12" cy="12" r="9" />
             <path d="M12 7.5v5.5M12 16.5v.01" />

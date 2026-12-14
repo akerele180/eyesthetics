@@ -53,7 +53,7 @@ export function ProductView(props: Props) {
       {/* Gallery */}
       <div className="flex flex-col gap-4 lg:col-start-1 lg:row-start-1">
         <div
-          className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-3xl bg-panel p-8 sm:p-14 [transition:--lens-tint_500ms_ease-out,--lens-o_500ms_ease-out]"
+          className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-3xl border border-accent/55 bg-panel p-8 sm:p-14 [transition:--lens-tint_500ms_ease-out,--lens-o_500ms_ease-out]"
           style={lensVars as React.CSSProperties}
         >
           {colourways.map((c, i) => (

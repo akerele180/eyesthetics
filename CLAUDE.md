@@ -36,11 +36,12 @@ Chrome on Android, Chrome and Safari on iPhone (both run on WebKit), Chrome on l
 In-app browsers (Instagram, WhatsApp) must fall back to "Upload a photo instead".
 
 ## Design tokens
-Brand direction A (11 Dec 2026, on trial; if Tosin dislikes it, refresh the brand): keep the 2021 logo and its two colours on a calm, premium base. Tokens live in `src/app/globals.css`.
-- Surface `#FAF8F5`. Ink is the logo navy `#05057A` (text and dark sections). Muted stone `#6B655E` for secondary text.
-- Accent is the logo red-orange `#F23E0C`: large text, icons and shapes only (3.6:1). Small text and button fills use `accent-strong` `#C8320A` (hover `#B42D09`). No yellows from the 2021 guide.
-- Logos: `public/brand/eyesthetics-wordmark.svg` and `eyesthetics-icon.svg` (cleaned from the CorelDRAW originals). The script font (Globie) appears only in the logo, never as live text.
-- Fonts not decided: Nexa (the guide's sans) and a heading serif are candidates; check web licence cost before adopting. 4 px grid, 8-16 px radii, pill primary buttons, 150-300 ms ease-out motion.
+Source of truth: `BRAND_GUIDE.md` (2027 "Tactile Warm Luxury"). Palettes are being trialled on branches: `brand/warm-editorial` (A), `brand/velvet-gold` (B), `brand/modern-botanical` (C); the winner merges to main. Tokens live in `src/app/globals.css`; use them (including in SVGs: `fill-ink`, `stroke-accent`), not hex codes.
+- 60% light background, 30% ink, 10% accent. No pure white or black.
+- `accent` (light metallic) is for borders, icons and hovers only; it fails contrast as text on light backgrounds. Small accent text uses `accent-strong`. Errors use `error`, always with an icon or words.
+- Main buttons are ink pills. Frame images sit in panels with a 1px `accent` border.
+- Type: Cormorant Garamond (headings, 500/600 only) and Plus Jakarta Sans (UI), self-hosted via next/font. Wordmark: live text, uppercase, 0.16em tracking (`src/components/site/wordmark.tsx`), with an "E" lens monogram (also `src/app/icon.svg`). The 2021 logo files remain in `public/brand/` but are unused.
+- 4 px grid, 8-16 px radii, 150-300 ms ease-out motion, faint paper grain on the body.
 
 ## Build order
 1. Try-on prototype with a code-built placeholder frame (no 3D model exists yet)

@@ -1,9 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 
 import { CartLink } from "@/components/cart/cart-link";
 
 import { MobileMenu } from "./mobile-menu";
+import { Wordmark } from "./wordmark";
 import { NavLinks } from "./nav-links";
 
 export function SiteHeader() {
@@ -30,14 +30,8 @@ export function SiteHeader() {
             href="/"
             className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
           >
-            <Image
-              src="/brand/eyesthetics-wordmark.svg"
-              alt="Eyesthetics home"
-              width={11874}
-              height={4067}
-              priority
-              className="h-10 w-auto"
-            />
+            <Wordmark className="text-xl sm:text-2xl" />
+            <span className="sr-only"> home</span>
           </Link>
           <div className="flex items-center gap-1">
             <nav aria-label="Main" className="flex items-center">

@@ -46,7 +46,7 @@ export function FindOrderForm() {
         />
       </div>
       {state.error && (
-        <p id={ids.error} role="alert" className="font-medium text-accent-strong">
+        <p id={ids.error} role="alert" className="font-medium text-error">
           {state.error}
         </p>
       )}

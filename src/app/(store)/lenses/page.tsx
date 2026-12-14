@@ -50,7 +50,7 @@ export default async function LensesPage() {
       <section className="mx-auto w-full max-w-6xl px-4 pt-12 sm:pt-16">
         <p className="text-sm font-medium tracking-wide text-stone uppercase">Lenses</p>
         <h1 className="mt-3 max-w-4xl font-serif text-5xl leading-[1.05] tracking-tight text-balance sm:text-6xl">
-          The frame is the look. <span className="text-accent">The lens is the point.</span>
+          The frame is the look. <span className="text-accent-strong italic">The lens is the point.</span>
         </h1>
         <p className="mt-5 max-w-2xl text-lg text-stone">
           Every pair starts with good lenses. Then pick the upgrade that fits your day: the sun,

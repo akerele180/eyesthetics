@@ -42,7 +42,7 @@ export default async function Home() {
               Photochromic · Blue-light filtering · Computer lenses
             </p>
             <h1 className="font-serif text-5xl leading-[1.02] tracking-tight text-balance sm:text-7xl">
-              Style on the outside. <span className="text-accent">Smart lenses</span> on the inside.
+              Style on the outside. <span className="text-accent-strong italic">Smart lenses</span> on the inside.
             </h1>
             <p className="max-w-xl text-lg text-stone">
               Frames you&apos;ll want to wear, with lenses made for strong sun, long screen days and
@@ -124,7 +124,7 @@ export default async function Home() {
                   href={l.href}
                   className="group flex h-full flex-col gap-2 rounded-3xl border border-line p-6 transition-colors hover:border-ink/40 hover:bg-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink lg:flex-row lg:items-center lg:gap-6"
                 >
-                  <span className="font-serif text-5xl text-accent lg:w-16" aria-hidden="true">
+                  <span className="font-serif text-5xl text-accent-strong italic lg:w-16" aria-hidden="true">
                     0{i + 1}
                   </span>
                   <span className="flex flex-1 flex-col gap-1">
@@ -229,7 +229,7 @@ function TryOnIllustration({ frame }: { frame: ReturnType<typeof frameFor> }) {
       <div className="relative mx-auto aspect-[9/16] w-64 rounded-[2.5rem] border-[10px] border-surface/90 bg-tint-peach shadow-2xl sm:w-72">
         <div className="absolute top-3 left-1/2 h-5 w-20 -translate-x-1/2 rounded-full bg-surface/90" />
         <svg viewBox="0 0 200 300" className="absolute inset-0 h-full w-full">
-          <ellipse cx="100" cy="300" rx="90" ry="60" fill="#05057a" />
+          <ellipse cx="100" cy="300" rx="90" ry="60" className="fill-ink" />
           <rect x="82" y="200" width="36" height="50" rx="12" fill="#7a4a2e" />
           <ellipse cx="100" cy="150" rx="58" ry="72" fill="#8a5636" />
           <path d="M42 130c0-50 30-78 58-78s58 28 58 78c-8-26-30-38-58-38s-50 12-58 38z" fill="#1d1a17" />

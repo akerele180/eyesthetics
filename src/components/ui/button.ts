@@ -8,12 +8,12 @@ const base =
   "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-60";
 
 const variants = {
-  /** Red-orange pill: one main action per view. */
-  primary: "bg-accent-strong text-surface hover:bg-accent-hover focus-visible:outline-ink",
-  /** Outlined navy pill. */
+  /** Espresso pill: one main action per view. */
+  primary: "bg-ink text-surface hover:bg-ink-hover focus-visible:outline-ink",
+  /** Outlined espresso pill. */
   secondary:
     "border border-ink/25 bg-surface text-ink hover:bg-ink/5 focus-visible:outline-ink",
-  /** Light pill for dark (navy) panels. */
+  /** Light pill for dark (espresso) panels. */
   inverse: "bg-surface text-ink hover:bg-surface/90 focus-visible:outline-surface",
 } as const;
 

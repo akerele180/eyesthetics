@@ -43,18 +43,18 @@ export async function sendOrderConfirmation(orderId: string) {
     `Order status: ${statusUrl}`,
   ].join("\n");
 
-  const html = `<div style="font-family:system-ui,sans-serif;color:#05057a;max-width:560px">
+  const html = `<div style="font-family:system-ui,sans-serif;background:#f5f2eb;padding:24px;color:#231a16;max-width:560px">
 <h1 style="font-size:22px">Thank you for your order ${esc(number)}</h1>
 <table style="width:100%;border-collapse:collapse">${items
     .map(
       (i) =>
-        `<tr><td style="padding:8px 0;border-bottom:1px solid #e6e1da">${i.qty} × ${esc(i.title)}<br><span style="color:#6b655e;font-size:14px">${esc(i.detail)}</span></td><td style="padding:8px 0;border-bottom:1px solid #e6e1da;text-align:right">${esc(i.total)}</td></tr>`,
+        `<tr><td style="padding:8px 0;border-bottom:1px solid #ddd3c3">${i.qty} × ${esc(i.title)}<br><span style="color:#675c52;font-size:14px">${esc(i.detail)}</span></td><td style="padding:8px 0;border-bottom:1px solid #ddd3c3;text-align:right">${esc(i.total)}</td></tr>`,
     )
     .join("")}
 <tr><td style="padding:8px 0">Delivery</td><td style="padding:8px 0;text-align:right">${esc(formatNaira(order.deliveryKobo))}</td></tr>
 <tr><td style="padding:8px 0;font-weight:600">Total paid</td><td style="padding:8px 0;text-align:right;font-weight:600">${esc(formatNaira(order.totalKobo))}</td></tr></table>
 <p>${esc(next)}</p>
-<p><a href="${esc(statusUrl)}" style="color:#c8320a">${order.prescriptionRequired ? "Send your prescription and see your order" : "View your order status"}</a></p>
+<p><a href="${esc(statusUrl)}" style="color:#7a5c38">${order.prescriptionRequired ? "Send your prescription and see your order" : "View your order status"}</a></p>
 </div>`;
 
   const sent = await sendEmail({ to: order.email, subject: `Your Eyesthetics order ${number}`, html, text });

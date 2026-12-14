@@ -36,7 +36,7 @@ export function PasskeySignIn() {
         {busy ? "Waiting for your passkey…" : "Sign in with a passkey"}
       </button>
       {error && (
-        <p role="alert" className="font-medium text-accent-strong">
+        <p role="alert" className="font-medium text-error">
           {error}
         </p>
       )}
@@ -68,7 +68,7 @@ export function PasskeySetup({ token }: { token: string }) {
         {busy ? "Waiting for your device…" : "Create my passkey"}
       </button>
       {error && (
-        <p role="alert" className="font-medium text-accent-strong">
+        <p role="alert" className="font-medium text-error">
           {error}
         </p>
       )}
@@ -96,7 +96,7 @@ export function AddPasskeyButton() {
       >
         {state.busy ? "Waiting for your device…" : "Add a passkey for this device"}
       </button>
-      <p role="status" aria-live="polite" className={state.error ? "font-medium text-accent-strong" : "text-sm text-stone"}>
+      <p role="status" aria-live="polite" className={state.error ? "font-medium text-error" : "text-sm text-stone"}>
         {state.error ?? state.msg ?? ""}
       </p>
     </div>

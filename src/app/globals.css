@@ -1,33 +1,37 @@
 @import "tailwindcss";
 
 /*
- * Design tokens (CLAUDE.md). Brand direction A, 11 December 2026: the 2021
- * logo's navy and red-orange on a calm off-white base. Fonts are provisional.
- * Contrast figures are against surface.
+ * Design tokens (CLAUDE.md). Palette A "Warm Editorial" from BRAND_GUIDE.md
+ * (branch brand/warm-editorial, on trial): warm alabaster, deep espresso ink,
+ * brushed champagne accent. No pure white or black. 60% background, 30% ink,
+ * 10% accent. Contrast figures are against surface unless stated.
  */
 @theme {
-  --color-surface: #faf8f5;
-  /* Logo navy, used as ink: about 15:1. */
-  --color-ink: #05057a;
-  /* Logo red-orange: about 3.6:1, so only large text (24 px+, or 19 px+ bold), icons and shapes. */
-  --color-accent: #f23e0c;
-  /* Deeper red-orange for small text and button fills: about 5.1:1, and 5.1:1 for surface text on it. */
-  --color-accent-strong: #c8320a;
-  --color-accent-hover: #b42d09;
-  /* Muted stone for secondary text: about 5.6:1 on surface (WCAG AA). */
-  --color-stone: #6b655e;
-  --color-line: #e6e1da;
-  /* Image wells behind frame drawings. Stone stays AA on both (4.9 and 4.6:1). */
-  --color-panel: #f2ede6;
-  --color-panel-strong: #ebe4da;
-  /* Tile tints for category and feature blocks. Stone and ink stay AA on all. */
-  --color-tint-peach: #fbe4da;
-  --color-tint-lilac: #e8e8f6;
-  --color-tint-sky: #e4ecf6;
-  --color-tint-sand: #f6ead0;
+  --color-surface: #f5f2eb;
+  /* Deep espresso: text, logo, main buttons. 15.3:1. */
+  --color-ink: #231a16;
+  --color-ink-hover: #3b2d26;
+  /* Brushed champagne: borders, icons, hover lines. 2.1:1, so NEVER for text on light
+     backgrounds; fine as text on ink (7.3:1), e.g. the footer. */
+  --color-accent: #c5a47e;
+  /* Deep champagne for small accent text and icons on light backgrounds. 5.5:1. */
+  --color-accent-strong: #7a5c38;
+  /* Errors and alerts only (paired with an icon or text, never colour alone). 6.1:1. */
+  --color-error: #a1372a;
+  /* Warm stone for secondary text. 5.8:1 on surface, 5.2:1 on panel. */
+  --color-stone: #675c52;
+  --color-line: #ddd3c3;
+  /* Image wells and cards. */
+  --color-panel: #ece5d8;
+  --color-panel-strong: #e4dccb;
+  /* Tile tones. Names kept from the previous palette; all are warm neutrals now. */
+  --color-tint-peach: #efe6da;
+  --color-tint-lilac: #ebe6dd;
+  --color-tint-sky: #e8e4dc;
+  --color-tint-sand: #f0e8d8;
 
-  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
-  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), ui-serif, Georgia, serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --default-transition-duration: 200ms;
@@ -69,8 +73,10 @@
   100% { opacity: 0; transform: scale(0.8); }
 }
 
+/* Matte paper feel: a very faint grain over the background (BRAND_GUIDE.md). */
 body {
-  background: var(--color-surface);
+  background-color: var(--color-surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.14 0 0 0 0 0.1 0 0 0 0 0.09 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   color: var(--color-ink);
   font-family: var(--font-sans);
 }

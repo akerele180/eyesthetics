@@ -65,7 +65,7 @@ async function Order({ params }: { params: PageProps<"/admin/orders/[id]">["para
         </div>
         <p className="text-stone">Paid {dateTime.format(order.paidAt)} by {order.paymentChannel ?? "Paystack"} · Paystack ref {order.reference}</p>
         {order.attentionNote && (
-          <p role="alert" className="rounded-xl border-2 border-accent-strong p-3 font-medium">{order.attentionNote}</p>
+          <p role="alert" className="rounded-xl border-2 border-error p-3 font-medium">{order.attentionNote}</p>
         )}
       </div>
 

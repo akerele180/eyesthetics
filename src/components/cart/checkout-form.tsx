@@ -11,7 +11,7 @@ import { formatNaira } from "@/lib/money";
 import { cartSubtotal, repriceCart, useCart } from "./cart-store";
 
 const input =
-  "min-h-12 w-full rounded-xl border border-ink/25 bg-surface px-4 text-base aria-[invalid=true]:border-2 aria-[invalid=true]:border-accent-strong focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink";
+  "min-h-12 w-full rounded-xl border border-ink/25 bg-surface px-4 text-base aria-[invalid=true]:border-2 aria-[invalid=true]:border-error focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink";
 
 function Field({
   name,
@@ -40,7 +40,7 @@ function Field({
       )}
       {children({ id, "aria-invalid": Boolean(error), "aria-describedby": describedBy })}
       {error && (
-        <p id={`${id}-error`} className="flex items-center gap-1.5 text-sm font-medium text-accent-strong">
+        <p id={`${id}-error`} className="flex items-center gap-1.5 text-sm font-medium text-error">
           <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
             <circle cx="12" cy="12" r="9" />
             <path d="M12 7.5v5.5M12 16.5v.01" />
@@ -107,7 +107,7 @@ export function CheckoutForm({ zones }: { zones: DeliveryZone[] }) {
 
       <div className="flex flex-col gap-10">
         {state.error && (
-          <div role="alert" className="rounded-2xl border-2 border-accent-strong p-4 font-medium">
+          <div role="alert" className="rounded-2xl border-2 border-error p-4 font-medium">
             {state.error}
           </div>
         )}

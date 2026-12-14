@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 
 import { LENS_NAV, MAIN_NAV } from "./nav-config";
+import { Monogram, Wordmark } from "./wordmark";
 
 const linkClass =
   "rounded-sm text-surface/85 underline-offset-4 hover:text-surface hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface";
@@ -17,14 +17,11 @@ export function SiteFooter() {
     <footer className="mt-auto bg-ink text-surface">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 md:grid-cols-[2fr_1fr_1fr_1fr]">
         <div className="flex max-w-sm flex-col gap-4">
-          <Image
-            src="/brand/eyesthetics-icon.svg"
-            alt=""
-            width={13683}
-            height={4000}
-            className="h-8 w-auto self-start rounded bg-surface px-2 py-1"
-          />
-          <p className="font-serif text-2xl leading-snug">
+          <p className="flex items-center gap-3 text-accent">
+            <Monogram className="size-9" />
+            <Wordmark className="text-2xl" />
+          </p>
+          <p className="font-serif text-2xl leading-snug italic">
             Where the look of your glasses meets what your eyes need.
           </p>
           <p className="text-surface/80">

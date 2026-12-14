@@ -36,7 +36,7 @@ export function ProductCardView({ href, name, headingLevel: Heading, tone, meta,
         href={href}
         tabIndex={-1}
         aria-hidden="true"
-        className={`relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl px-7 ${TONES[tone]}`}
+        className={`relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl border border-accent/55 px-7 transition-colors group-hover:border-accent ${TONES[tone]}`}
       >
         {colourways.map((c, i) => (
           <div

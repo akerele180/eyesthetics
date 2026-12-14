@@ -20,7 +20,7 @@ export function CartLink() {
       {count > 0 && (
         <span
           aria-hidden="true"
-          className="absolute top-1 right-0.5 flex min-w-5 items-center justify-center rounded-full bg-accent-strong px-1 text-xs leading-5 font-medium text-surface"
+          className="absolute top-1 right-0.5 flex min-w-5 items-center justify-center rounded-full bg-ink px-1 text-xs leading-5 font-medium text-surface"
         >
           {count}
         </span>

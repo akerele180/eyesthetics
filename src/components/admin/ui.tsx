@@ -15,7 +15,7 @@ export const dateTime = new Intl.DateTimeFormat("en-NG", {
 });
 
 const STATUS_STYLE: Record<OrderStatus, string> = {
-  needs_attention: "bg-accent-strong text-surface",
+  needs_attention: "bg-error text-surface",
   awaiting_prescription: "bg-tint-sand",
   processing: "bg-tint-sky",
   shipped: "bg-tint-lilac",
