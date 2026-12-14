@@ -80,7 +80,7 @@ export function HeaderShell({ logo, menus }: { logo: ReactNode; menus: MegaMenu[
       }`}
       onMouseLeave={closeSoon}
     >
-      <div className="mx-auto grid h-[76px] w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-4">
+      <div className="mx-auto grid h-19 w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-4">
         {/* Left: logo */}
         <Link
           href="/"

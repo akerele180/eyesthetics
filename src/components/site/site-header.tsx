@@ -32,7 +32,7 @@ export async function SiteHeader() {
           Shop eyeglasses
         </Link>
       </p>
-      <HeaderShell logo={<Logo className="h-7 w-auto sm:h-8" />} menus={menus} />
+      <HeaderShell logo={<Logo lively className="h-7 w-auto sm:h-8" />} menus={menus} />
     </>
   );
 }

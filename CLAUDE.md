@@ -41,7 +41,7 @@ Source of truth: Eyesthetics 2.0 brand kit (Google Drive "EYESTHETICS 2.0"; `doc
 - Paper `surface` #FAF5FF, `ink` #2D1B4E, `brand` purple #6F5584 (main buttons, hero gradient `hero-from`/`hero-to`), `accent` pink #EC4899.
 - Pink is decorative only (3.3:1): dots, badges, underlines, icons. Small accent text uses `accent-strong` #BE185D. Errors use `error`, always with an icon or words.
 - One typeface: Plus Jakarta Sans. Headings use `font-display` (800, tight tracking).
-- Logo: `src/components/brand/logo.tsx` (`Logo`, `LogoMark`), outlines from the kit, `currentColor`, no background square. Favicon and Apple icon from the kit's icon. Icons: `src/components/ui/icons.tsx`, line style, 24 px, 1.75 stroke, `currentColor` (brand.json rules).
+- Logo: `src/components/brand/logo.tsx` (`Logo`, `LogoMark`), outlines from the kit, `currentColor`, no background square. The header uses `<Logo lively />`: pupils follow the mouse, glance now and then on touch screens, stay still under reduced motion (`lively-pupils.tsx`, measurements in `eye-geometry.ts`). Favicon and Apple icon from the kit's icon. Icons: `src/components/ui/icons.tsx`, line style, 24 px, 1.75 stroke, `currentColor` (brand.json rules).
 - Patterns (inspired by mauijim.com, in our own brand): floating glass-pill header over the home hero, mega menus with shape drawings, hero carousel with progress bars and pause, snap rails (`src/components/ui/rail.tsx`), product spotlight hotspots, "See through our lenses" draggable lens window, "Find your shape" list, dark help panel, promise strip.
 - Motion: 150-300 ms ease-out for UI, gentle loops only where they explain something; carousels never auto-play and loops stop under `prefers-reduced-motion`.
 
