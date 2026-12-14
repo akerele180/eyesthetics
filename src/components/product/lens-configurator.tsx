@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { addToCart } from "@/components/cart/cart-store";
@@ -112,7 +112,7 @@ export function LensConfigurator({ category, productSlug, productName, framePric
         {open && (
           <div className="flex min-h-full flex-col">
             <div className="flex items-center justify-between gap-4 border-b border-line p-4 sm:px-6">
-              <h2 id={titleId} className="font-serif text-2xl">
+              <h2 id={titleId} className="font-display text-2xl">
                 {added ? "Added to your bag" : `Lenses for ${productName}`}
               </h2>
               <button

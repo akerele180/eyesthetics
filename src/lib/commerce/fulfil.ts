@@ -87,6 +87,7 @@ export async function fulfilCharge(
         reference,
         status,
         attentionNote: shortages.length ? `Paid but out of stock: ${shortages.join("; ")}` : null,
+        customerId: checkout.customerId,
         email: checkout.email,
         phone: checkout.phone,
         address: checkout.address,

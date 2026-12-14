@@ -1,15 +1,16 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useMemo } from "react";
 
 import { buttonClass } from "@/components/ui/button";
+import { BagSkeleton } from "@/components/ui/skeleton";
 import { productPath } from "@/lib/catalogue/products";
 import { MAX_QUANTITY, type CartItem } from "@/lib/commerce/types";
 import { frameSvg } from "@/lib/frames/drawing";
 import { formatNaira } from "@/lib/money";
 
-import { cartCount, cartSubtotal, removeFromCart, setQuantity, useCart } from "./cart-store";
+import { cartCount, cartSubtotal, removeFromCart, setQuantity, useCart, useCartReady } from "./cart-store";
 
 function LineDrawing({ item }: { item: CartItem }) {
   // The drawing comes from our own frame spec, so the markup is trusted.
@@ -19,8 +20,10 @@ function LineDrawing({ item }: { item: CartItem }) {
 
 export function BagView() {
   const items = useCart();
+  const ready = useCartReady();
   const count = cartCount(items);
 
+  if (!ready) return <BagSkeleton />;
   if (items.length === 0) {
     return (
       <div className="flex flex-col items-start gap-6 py-10">
@@ -50,7 +53,7 @@ export function BagView() {
                 <div>
                   <Link
                     href={productPath({ category: item.category, slug: item.productSlug })}
-                    className="font-serif text-xl underline-offset-4 hover:underline"
+                    className="font-display text-xl underline-offset-4 hover:underline"
                   >
                     {item.display.name}
                   </Link>
@@ -99,7 +102,7 @@ export function BagView() {
       </ul>
 
       <aside aria-labelledby="summary-heading" className="flex flex-col gap-4 self-start rounded-3xl bg-panel p-6 lg:sticky lg:top-24">
-        <h2 id="summary-heading" className="font-serif text-2xl">
+        <h2 id="summary-heading" className="font-display text-2xl">
           Summary
         </h2>
         <p className="flex justify-between">

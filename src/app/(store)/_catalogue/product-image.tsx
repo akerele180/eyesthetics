@@ -1,6 +1,3 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
-
 import { cacheLife, cacheTag } from "next/cache";
 import { ImageResponse } from "next/og";
 
@@ -34,7 +31,6 @@ async function renderProductImage(category: Category, slug: string): Promise<Uin
   const product = await getProduct(category, slug);
   if (!product) return null;
 
-  const logo = await readFile(join(process.cwd(), "public/brand/eyesthetics-wordmark.svg"), "utf8");
   const svg = frameSvg(frameFor(product), { idPrefix: "og" });
   const [, , vw, vh] = svg.match(/viewBox="([^"]+)"/)![1].split(" ").map(Number);
   const drawW = 860;
@@ -49,20 +45,24 @@ async function renderProductImage(category: Category, slug: string): Promise<Uin
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#f2ede6",
+          background: "#ece5d8",
           position: "relative",
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- satori renders plain img */}
         <img src={svgDataUrl(svg)} width={drawW} height={drawH} alt="" />
-        {/* eslint-disable-next-line @next/next/no-img-element -- satori renders plain img */}
-        <img
-          src={svgDataUrl(logo)}
-          width={175}
-          height={60}
-          alt=""
-          style={{ position: "absolute", top: 40, left: 48 }}
-        />
+        <div
+          style={{
+            position: "absolute",
+            top: 44,
+            left: 52,
+            fontSize: 26,
+            letterSpacing: 7,
+            color: "#231a16",
+          }}
+        >
+          EYESTHETICS
+        </div>
       </div>
     ),
     { width: 1200, height: 630 },

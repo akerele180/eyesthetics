@@ -22,6 +22,20 @@
       "when": 1797122018593,
       "tag": "0002_admin_prescriptions",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797220560087,
+      "tag": "0003_shopper_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797222949055,
+      "tag": "0004_newsletter",
+      "breakpoints": true
     }
   ]
 }

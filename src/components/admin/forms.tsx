@@ -15,7 +15,7 @@ import { ORDER_STATUS_LABEL, type OrderStatus } from "@/lib/admin/order-status";
 const field = "rounded-xl border border-ink/25 bg-surface px-3 py-2";
 
 function Result({ state }: { state: ActionState }) {
-  if (state.error) return <p role="alert" className="text-sm font-medium text-accent-strong">{state.error}</p>;
+  if (state.error) return <p role="alert" className="text-sm font-medium text-error">{state.error}</p>;
   if (state.ok) return <p role="status" className="text-sm font-medium">{state.ok}</p>;
   return null;
 }

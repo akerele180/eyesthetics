@@ -65,7 +65,7 @@ export function TryOnDialog({ productName, frames, frameId, onFrameChange, class
         {open && (
           <div className="flex flex-col gap-4 p-4 sm:p-6">
             <div className="flex items-center justify-between gap-4">
-              <h2 id="tryon-dialog-title" className="font-serif text-2xl">
+              <h2 id="tryon-dialog-title" className="font-display text-2xl">
                 Try on {productName}
               </h2>
               <button

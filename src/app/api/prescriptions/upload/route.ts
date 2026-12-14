@@ -7,12 +7,16 @@
  *
  * The file is checked by its first bytes, encrypted (AES-256-GCM), then stored.
  * The plaintext never touches disk.
+ *
+ * Signed-in shoppers uploading for their own order can also tick "save to my
+ * account" (a separate consent), which lets them reuse it on later orders.
  */
 
 import { and, count, eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { orders, prescriptions } from "@/db/schema";
+import { getCustomer } from "@/lib/account/session";
 import { encrypt } from "@/lib/prescriptions/crypto";
 import { MAX_PRESCRIPTION_BYTES, sniffType } from "@/lib/prescriptions/files";
 import { putEncrypted } from "@/lib/prescriptions/storage";
@@ -64,6 +68,10 @@ export async function POST(request: Request) {
   const mimeType = sniffType(bytes);
   if (!mimeType) return fail(415, "Please send a photo (JPG, PNG, HEIC or WebP) or a PDF.");
 
+  const session = await getCustomer();
+  const owner = session && order.customerId === session.user.id ? session.user.id : null;
+  const save = owner !== null && form.get("save") === "yes";
+
   const { keyId, data } = encrypt(bytes);
   bytes.fill(0); // don't leave the plaintext lying in memory longer than needed
   const storageKey = await putEncrypted(data);
@@ -76,6 +84,8 @@ export async function POST(request: Request) {
     sizeBytes: file.size,
     customerNote: note || null,
     consentAt: new Date(),
+    customerId: owner,
+    savedAt: save ? new Date() : null,
   });
 
   return Response.json({ ok: true });

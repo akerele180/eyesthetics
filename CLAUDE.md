@@ -17,7 +17,7 @@ Scalability, reliability, SEO, low running cost. More build effort is acceptable
 - Payments: Paystack (primary), Flutterwave (backup)
 - Assets: Cloudflare CDN and R2
 - Try-on: MediaPipe Face Landmarker + three.js, on-device only
-- Auth: customers check out as guests. Admins (Tosin and co-founder, equal access) sign in with passkeys via Better Auth 1.7 (`better-auth`, `@better-auth/passkey`); no passwords, no public sign-up
+- Auth: two separate Better Auth 1.7 instances (`better-auth`, `@better-auth/passkey`). Admins (Tosin and co-founder, equal access): passkeys only, no public sign-up (`src/lib/auth.ts`, `/api/auth`). Shoppers: optional accounts by emailed 6-digit code, Google (when `GOOGLE_CLIENT_ID/SECRET` are set) or a passkey added later (`src/lib/customer-auth.ts`, `/api/shop-auth`, cookie prefix `eyes-shop`, `customers` + `customer_*` tables). Guest checkout stays. No passwords anywhere
 
 ## Hard rules
 - Camera video never leaves the device. No upload or server processing of frames.
@@ -27,6 +27,7 @@ Scalability, reliability, SEO, low running cost. More build effort is acceptable
 - Orders are created from a verified payment webhook, never from the browser redirect. Verify signatures. Handlers must be idempotent.
 - Prices are stored as integer kobo (NGN).
 - Prescription data is sensitive: encrypted with AES-256-GCM before storage, readable only by signed-in admins through `/admin/prescriptions/[id]/file`, and every view is audit-logged. Never store or log a prescription in plaintext. Legal review (NDPA 2023) is pending.
+- Shopper data is theirs: every account query is scoped by the signed-in shopper's id (never an id from the browser alone). Suggestions use only favourites, bag and orders; don't add browsing tracking without asking. Shoppers never open prescription files, only see metadata.
 - Every admin action writes `admin_audit_log` (who, what, when, IP, device), ideally in the same transaction as the change. Each admin page/action checks the session itself; Proxy only does a fast cookie redirect.
 - WCAG 2.2 AA. Fit verdict uses icon + label + colour, never colour alone. Respect `prefers-reduced-motion`.
 - Ask before adding any dependency or service with recurring cost.
@@ -36,11 +37,13 @@ Chrome on Android, Chrome and Safari on iPhone (both run on WebKit), Chrome on l
 In-app browsers (Instagram, WhatsApp) must fall back to "Upload a photo instead".
 
 ## Design tokens
-Brand direction A (11 Dec 2026, on trial; if Tosin dislikes it, refresh the brand): keep the 2021 logo and its two colours on a calm, premium base. Tokens live in `src/app/globals.css`.
-- Surface `#FAF8F5`. Ink is the logo navy `#05057A` (text and dark sections). Muted stone `#6B655E` for secondary text.
-- Accent is the logo red-orange `#F23E0C`: large text, icons and shapes only (3.6:1). Small text and button fills use `accent-strong` `#C8320A` (hover `#B42D09`). No yellows from the 2021 guide.
-- Logos: `public/brand/eyesthetics-wordmark.svg` and `eyesthetics-icon.svg` (cleaned from the CorelDRAW originals). The script font (Globie) appears only in the logo, never as live text.
-- Fonts not decided: Nexa (the guide's sans) and a heading serif are candidates; check web licence cost before adopting. 4 px grid, 8-16 px radii, pill primary buttons, 150-300 ms ease-out motion.
+Source of truth: Eyesthetics 2.0 brand kit (Google Drive "EYESTHETICS 2.0"; `docs/brand/brand.json`). It supersedes `BRAND_GUIDE.md` and the trial palettes on `brand/warm-editorial`, `brand/velvet-gold` and `brand/modern-botanical`. Built on branch `brand/eyesthetics-2`. Tokens live in `src/app/globals.css`; use them (also in SVGs: `fill-ink`, `stroke-accent`), not hex codes.
+- Paper `surface` #FAF5FF, `ink` #2D1B4E, `brand` purple #6F5584 (main buttons, hero gradient `hero-from`/`hero-to`), `accent` pink #EC4899.
+- Pink is decorative only (3.3:1): dots, badges, underlines, icons. Small accent text uses `accent-strong` #BE185D. Errors use `error`, always with an icon or words.
+- One typeface: Plus Jakarta Sans. Headings use `font-display` (800, tight tracking).
+- Logo: `src/components/brand/logo.tsx` (`Logo`, `LogoMark`), outlines from the kit, `currentColor`, no background square. The header uses `<Logo lively />`: pupils follow the mouse, glance now and then on touch screens, stay still under reduced motion (`lively-pupils.tsx`, measurements in `eye-geometry.ts`). Favicon and Apple icon from the kit's icon. Icons: `src/components/ui/icons.tsx`, line style, 24 px, 1.75 stroke, `currentColor` (brand.json rules).
+- Patterns (inspired by mauijim.com, in our own brand): floating glass-pill header over the home hero, mega menus with shape drawings, hero carousel with progress bars and pause, snap rails (`src/components/ui/rail.tsx`), product spotlight hotspots, "See through our lenses" draggable lens window, "Find your shape" list, dark help panel, promise strip.
+- Motion: 150-300 ms ease-out for UI, gentle loops only where they explain something; carousels never auto-play and loops stop under `prefers-reduced-motion`.
 
 ## Build order
 1. Try-on prototype with a code-built placeholder frame (no 3D model exists yet)
@@ -63,6 +66,7 @@ Brand direction A (11 Dec 2026, on trial; if Tosin dislikes it, refresh the bran
 - Database (local): Homebrew `postgresql@17` running as a service (`brew services start|stop postgresql@17`), database `eyesthetics`. Copy `.env.example` to `.env.local`
 - `npm run db:generate`: write a SQL migration into `drizzle/` from changes in `src/db/schema.ts` (read it before applying)
 - `npm run db:migrate`: apply pending migrations. `npm run db:seed`: load the starting catalogue (safe to re-run; never overwrites stock). `npm run db:studio`: browse data
+- Shopper sign-in (local): with no `RESEND_API_KEY`, the dev server prints sign-in codes to its terminal (`[dev] Sign-in code for ...`); production refuses to send without email set up. `RESEND_API_BASE` exists only to point tests at a local mock; never set it in production
 - Payments (local): put `PAYSTACK_SECRET_KEY=sk_test_...` in `.env.local`. Webhooks need a public URL: run `ngrok http 3000` and set `https://<ngrok-host>/api/webhooks/paystack` as the test webhook URL in the Paystack dashboard. `PAYSTACK_API_BASE` exists only to point tests at a local mock; never set it in production
 - `npm run admin:invite -- email@example.com "Full Name"`: create an admin (if new) and print a one-time, 24-hour invite link that registers their first passkey. Also the recovery path if someone loses every device
 - `npm run build` / `npm start`: production build and server. The build reads the catalogue from the database, so Postgres must be running
@@ -84,6 +88,9 @@ Brand direction A (11 Dec 2026, on trial; if Tosin dislikes it, refresh the bran
 - `src/lib/money.ts`: `formatNaira`, `koboToDecimal`
 - `src/components/ui/button.ts`: shared button classes (primary red-orange, secondary, inverse)
 - Cache Components is on: no `new Date()` or other runtime data in prerendered server components
+- Loading states: every `<Suspense>` around request-time data uses a skeleton from `src/components/ui/skeleton.tsx` (shaped like the content, announced once, pulse off under reduced motion), never bare text. Anything reading the browser bag waits for `useCartReady()` so it never flashes "Your bag is empty"
+- Links: import `Link` from `@/components/ui/link` (same props as `next/link`), never `next/link` directly. It feeds the top progress bar (`src/components/ui/navigation-progress.tsx`, mounted in the root layout), which shows only when a page change is actually waiting on the network. Navigations started in code: `startTransition(() => router.push(...))` + `useNavigationPending(isPending)`
+- After a mutation, confirm in the UI immediately and run `router.refresh()` inside `startTransition`; don't make people wait for the refresh to see that it worked
 
 ## Checkout code map
 - Flow: lens configurator (`src/components/product/lens-configurator.tsx`) adds to a localStorage bag (`src/components/cart/cart-store.ts`) → `/bag` → `/checkout` → server action `src/app/checkout/actions.ts` (validates, re-prices from the DB via `src/lib/commerce/pricing.ts`, saves a pending `checkouts` row, redirects to Paystack) → Paystack → `/checkout/complete` (read-only status page)
@@ -91,12 +98,25 @@ Brand direction A (11 Dec 2026, on trial; if Tosin dislikes it, refresh the bran
 - `src/lib/paystack.ts`: API client (shapes checked against PaystackOSS/openapi); `src/lib/email.ts` + `src/lib/commerce/order-email.ts`: Resend over HTTP, off until `RESEND_API_KEY` and `EMAIL_FROM` are set
 - The checkout form submits via `onSubmit` + `startTransition`, not the `action` prop, so React doesn't reset fields after a server error
 
+## Shopper accounts code map
+- `src/lib/customer-auth.ts` (server) + `src/lib/customer-auth-client.ts` (browser); route `src/app/api/shop-auth/[...all]/route.ts`. Each sign-in runs `linkGuestOrders` (guest orders with the same verified email join the account)
+- `src/lib/account/`: `session.ts` (`requireCustomer` for pages, `assertCustomer` for actions), `addresses.ts`, `favourites.ts`, `bag.ts` + `cart-items.ts` (bag lines rebuilt from the catalogue), `prescriptions.ts` (saved = separate consent `saved_at`; reuse makes a new encrypted copy), `suggestions.ts`, `orders.ts`, `next-path.ts` (no open redirects)
+- Pages: `src/app/(store)/account/sign-in`, `(signed-in)/` overview, orders, favourites, addresses, prescriptions, settings; mutations in `account/actions.ts`, browser sync in `account/sync-actions.ts`
+- Browser: `src/components/account/account-store.ts` (favourites in localStorage for guests, synced when signed in; bag sync; sign-out clears the device), `account-sync.tsx` mounted in the shop layout (no request for guests)
+- Checkout pre-fills from saved addresses and uses the account's email; `checkouts.customer_id` → `orders.customer_id` in fulfil. `/checkout/complete` shows owners "save to my account" and "use a saved prescription"
+- After sign-in and sign-out, navigate with a full page load (`window.location.assign`): prefetched pages cached the signed-out redirect
+
+## Newsletter code map
+- Band at the top of the footer (`src/components/site/newsletter-signup.tsx`) → `src/app/(store)/newsletter/actions.ts` → `src/lib/newsletter.ts`. Double opt-in: stored `pending`, confirm email, `confirmed` only after tapping the button on `/newsletter/confirm` (a button, so email link scanners can't confirm). Links carry an HMAC (`NEWSLETTER_SECRET` or `BETTER_AUTH_SECRET`); nothing secret stored. Same reply for every sign-up (no enumeration); honeypot + per-IP rate limit
+- Admin: `/admin/newsletter` (counts) and `/admin/newsletter/export` (CSV of confirmed subscribers with unsubscribe links; audit-logged). Sending newsletters isn't built: use the CSV with a sending tool (ask before adding a paid one)
+
 ## Admin and prescriptions code map
 - `src/lib/auth.ts`: Better Auth config (passkeys only; invite token passed as the passkey `context`, checked in `resolveUser`, consumed in `afterVerification`; sign-ins audit-logged via `databaseHooks`). Tables `admin_users/sessions/accounts/verifications/passkeys` in `src/db/schema.ts`
 - `src/lib/admin/`: `session.ts` (`requireAdmin` for pages, `assertAdmin` for actions), `audit.ts`, `invites.ts` (hashed one-time tokens), `order-status.ts` (allowed status moves)
+- Admin passkeys only work on the BETTER_AUTH_URL origin; `/admin/sign-in` on any other address says so and links there
 - `src/app/admin/`: overview, orders, order detail (prescription review, status), team (invite, add passkey), audit log; `actions.ts` holds all admin mutations
-- Prescriptions: customer uploads on `/checkout/complete` → `src/app/api/prescriptions/upload/route.ts` (same-origin check, 10 MB, file type by magic bytes, encrypt, store) → `src/lib/prescriptions/{crypto,storage,files}.ts`. Keys `PRESCRIPTION_KEY_<ID>`, current one in `PRESCRIPTION_KEY_CURRENT` (rotation-ready)
-- Shop pages live in the `src/app/(store)/` route group (with header/footer); `/admin` has its own layout
+- Prescriptions: customer uploads on `/checkout/complete` (XHR for real progress and cancel; photos over 1.5 MB are shrunk in the browser to 2,400 px JPEG, which also strips EXIF/GPS: `src/lib/prescriptions/shrink-image.ts`) → `src/app/api/prescriptions/upload/route.ts` (same-origin check, 10 MB, file type by magic bytes, encrypt, store) → `src/lib/prescriptions/{crypto,storage,files}.ts`. Keys `PRESCRIPTION_KEY_<ID>`, current one in `PRESCRIPTION_KEY_CURRENT` (rotation-ready)
+- Shop pages live in the `src/app/(store)/` route group (with header/footer); `/admin` has its own layout. Home sections: `src/components/home/`
 
 ## Try-on code map
 - `src/components/tryon/try-on-dialog.tsx`: "Try on virtually" button and modal on product pages; mounts the launcher only while open

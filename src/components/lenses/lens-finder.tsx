@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useState } from "react";
 
 import { buttonClass } from "@/components/ui/button";
@@ -109,7 +109,7 @@ export function LensFinder() {
         {result ? (
           <>
             <p className="text-sm font-medium tracking-wide text-stone uppercase">Our suggestion</p>
-            <p className="mt-2 font-serif text-3xl tracking-tight">{result.title}</p>
+            <p className="mt-2 font-display text-3xl tracking-tight">{result.title}</p>
             <p className="mt-3 text-stone">{result.body}</p>
             <Link href={result.href} className={buttonClass("primary", "md", "mt-6 w-fit")}>
               {result.cta}

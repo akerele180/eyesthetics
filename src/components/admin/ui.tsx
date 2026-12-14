@@ -1,7 +1,8 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import type { ReactNode } from "react";
 
 import { ORDER_STATUS_LABEL, type OrderStatus } from "@/lib/admin/order-status";
+import { AdminSkeleton } from "@/components/ui/skeleton";
 
 /** Small shared pieces for admin pages. */
 
@@ -15,7 +16,7 @@ export const dateTime = new Intl.DateTimeFormat("en-NG", {
 });
 
 const STATUS_STYLE: Record<OrderStatus, string> = {
-  needs_attention: "bg-accent-strong text-surface",
+  needs_attention: "bg-error text-surface",
   awaiting_prescription: "bg-tint-sand",
   processing: "bg-tint-sky",
   shipped: "bg-tint-lilac",
@@ -36,14 +37,15 @@ export function StatusPill({ status }: { status: OrderStatus }) {
 export function PageTitle({ children, sub }: { children: ReactNode; sub?: ReactNode }) {
   return (
     <div className="mb-8 flex flex-col gap-1">
-      <h1 className="font-serif text-4xl tracking-tight">{children}</h1>
+      <h1 className="font-display text-4xl tracking-tight">{children}</h1>
       {sub && <p className="text-stone">{sub}</p>}
     </div>
   );
 }
 
+/** Placeholder while an admin page loads its data. */
 export function Loading() {
-  return <p className="text-stone" aria-busy="true">Loading…</p>;
+  return <AdminSkeleton />;
 }
 
 export const orderLink = (id: string) => `/admin/orders/${id}`;

@@ -1,19 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Hanken_Grotesk } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
+import { NavigationProgress } from "@/components/ui/navigation-progress";
 import { ALLOW_INDEXING, SITE_NAME, SITE_URL } from "@/lib/site";
 
 import "./globals.css";
 
 // next/font self-hosts these at build time: no runtime request to Google.
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+// The brand's single typeface (as in the Eyesthetics 2.0 mockups): self-hosted
+// by next/font at build time, so no request to Google from the browser.
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
-  display: "swap",
-});
-
-const hanken = Hanken_Grotesk({
-  variable: "--font-hanken",
-  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 
@@ -31,20 +29,23 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#faf8f5",
+  themeColor: "#faf5ff",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en-NG"
-      className={`${fraunces.variable} ${hanken.variable} h-full antialiased`}
+      className={`${jakarta.variable} h-full antialiased`}
       // Browser extensions (e.g. Katalon) add attributes to <html> before React
       // loads. This only ignores attribute mismatches on this one element.
       suppressHydrationWarning
     >
       {/* Shop chrome lives in (store)/layout.tsx; the admin area has its own. */}
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <NavigationProgress />
+        {children}
+      </body>
     </html>
   );
 }

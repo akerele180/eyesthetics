@@ -1,5 +1,5 @@
 import { count, desc, eq } from "drizzle-orm";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Suspense } from "react";
 
 import { OrdersTable } from "@/components/admin/orders-table";
@@ -40,7 +40,7 @@ async function Overview() {
       </div>
 
       <section aria-labelledby="review-heading" className="mt-12">
-        <h2 id="review-heading" className="font-serif text-2xl">Prescriptions to check</h2>
+        <h2 id="review-heading" className="font-display text-2xl">Prescriptions to check</h2>
         {toReview.length === 0 ? (
           <p className="mt-3 text-stone">Nothing waiting.</p>
         ) : (
@@ -59,7 +59,7 @@ async function Overview() {
 
       <section aria-labelledby="recent-heading" className="mt-12">
         <div className="flex items-end justify-between">
-          <h2 id="recent-heading" className="font-serif text-2xl">Latest orders</h2>
+          <h2 id="recent-heading" className="font-display text-2xl">Latest orders</h2>
           <Link href="/admin/orders" className="text-sm font-medium underline underline-offset-4">All orders</Link>
         </div>
         <OrdersTable rows={recent} />

@@ -1,6 +1,6 @@
 import { and, desc, eq, inArray, or } from "drizzle-orm";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -60,19 +60,19 @@ async function Order({ params }: { params: PageProps<"/admin/orders/[id]">["para
       <div className="flex flex-col gap-2">
         <Link href="/admin/orders" className="w-fit text-sm text-stone underline underline-offset-4">All orders</Link>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-serif text-4xl tracking-tight">{orderNumberLabel(order.number)}</h1>
+          <h1 className="font-display text-4xl tracking-tight">{orderNumberLabel(order.number)}</h1>
           <StatusPill status={order.status} />
         </div>
         <p className="text-stone">Paid {dateTime.format(order.paidAt)} by {order.paymentChannel ?? "Paystack"} · Paystack ref {order.reference}</p>
         {order.attentionNote && (
-          <p role="alert" className="rounded-xl border-2 border-accent-strong p-3 font-medium">{order.attentionNote}</p>
+          <p role="alert" className="rounded-xl border-2 border-error p-3 font-medium">{order.attentionNote}</p>
         )}
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[1.5fr_1fr]">
         <div className="flex flex-col gap-8">
           <section aria-labelledby="items-h">
-            <h2 id="items-h" className="font-serif text-2xl">Items</h2>
+            <h2 id="items-h" className="font-display text-2xl">Items</h2>
             <ul className="mt-3 divide-y divide-line rounded-2xl border border-line">
               {order.items.map((i) => (
                 <li key={i.id} className="flex justify-between gap-4 p-4">
@@ -92,7 +92,7 @@ async function Order({ params }: { params: PageProps<"/admin/orders/[id]">["para
 
           {order.prescriptionRequired && (
             <section aria-labelledby="rx-h">
-              <h2 id="rx-h" className="font-serif text-2xl">Prescription</h2>
+              <h2 id="rx-h" className="font-display text-2xl">Prescription</h2>
               {order.prescriptions.length === 0 ? (
                 <p className="mt-3 text-stone">Not sent yet. The customer can upload it from their order page.</p>
               ) : (
@@ -132,7 +132,7 @@ async function Order({ params }: { params: PageProps<"/admin/orders/[id]">["para
           )}
 
           <section aria-labelledby="hist-h">
-            <h2 id="hist-h" className="font-serif text-2xl">History</h2>
+            <h2 id="hist-h" className="font-display text-2xl">History</h2>
             {history.length === 0 ? (
               <p className="mt-3 text-stone">No admin actions yet.</p>
             ) : (
@@ -151,7 +151,7 @@ async function Order({ params }: { params: PageProps<"/admin/orders/[id]">["para
 
         <aside className="flex flex-col gap-8">
           <section aria-labelledby="cust-h" className="rounded-2xl bg-panel p-5">
-            <h2 id="cust-h" className="font-serif text-xl">Deliver to</h2>
+            <h2 id="cust-h" className="font-display text-xl">Deliver to</h2>
             <address className="mt-2 not-italic">
               {a.fullName}<br />{a.line1}{a.line2 && <><br />{a.line2}</>}<br />{a.city}, {a.state}
             </address>
@@ -162,7 +162,7 @@ async function Order({ params }: { params: PageProps<"/admin/orders/[id]">["para
             </div>
           </section>
           <section aria-labelledby="status-h" className="rounded-2xl border border-line p-5">
-            <h2 id="status-h" className="mb-3 font-serif text-xl">Status</h2>
+            <h2 id="status-h" className="mb-3 font-display text-xl">Status</h2>
             <OrderStatusForm orderId={order.id} allowed={ORDER_TRANSITIONS[order.status]} />
           </section>
         </aside>

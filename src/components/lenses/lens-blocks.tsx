@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import type { ReactNode } from "react";
 
 import { ProductCard } from "@/components/catalogue/product-card";
@@ -23,10 +23,10 @@ export function LensHero({
   tone?: string;
 }) {
   return (
-    <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-12 sm:py-16 lg:grid-cols-2">
+    <section className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 py-12 sm:py-16 lg:grid-cols-2">
       <div className="flex flex-col gap-5">
         <p className="text-sm font-medium tracking-wide text-stone uppercase">{eyebrow}</p>
-        <h1 className="font-serif text-5xl leading-[1.05] tracking-tight text-balance sm:text-6xl">{title}</h1>
+        <h1 className="font-display text-5xl leading-[1.05] tracking-tight text-balance sm:text-6xl">{title}</h1>
         <p className="max-w-prose text-lg text-stone">{lede}</p>
         {price && <p className="font-medium">{price}</p>}
         <div className="flex flex-wrap gap-3">
@@ -55,8 +55,8 @@ export function Section({
   className?: string;
 }) {
   return (
-    <section aria-labelledby={`${id}-heading`} className={`mx-auto w-full max-w-6xl px-4 py-12 ${className}`}>
-      <h2 id={`${id}-heading`} className="max-w-3xl font-serif text-3xl tracking-tight text-balance sm:text-4xl">
+    <section aria-labelledby={`${id}-heading`} className={`mx-auto w-full max-w-7xl px-4 py-12 ${className}`}>
+      <h2 id={`${id}-heading`} className="max-w-3xl font-display text-3xl tracking-tight text-balance sm:text-4xl">
         {title}
       </h2>
       <div className="mt-8">{children}</div>
@@ -88,7 +88,7 @@ export function Honest({ title, children }: { title: string; children: ReactNode
         </svg>
         Good to know
       </p>
-      <p className="mt-3 font-serif text-2xl tracking-tight">{title}</p>
+      <p className="mt-3 font-display text-2xl tracking-tight">{title}</p>
       <div className="mt-3 flex max-w-prose flex-col gap-3 text-stone">{children}</div>
     </aside>
   );
@@ -145,17 +145,17 @@ export function DistanceDiagram() {
         <desc id="dd-desc">
           Reading glasses focus at about 40 cm, distance glasses at 6 metres and beyond. Computer lenses focus in between, at 50 to 80 cm, where a screen sits.
         </desc>
-        <circle cx="40" cy="110" r="22" fill="#05057a" />
-        <circle cx="48" cy="104" r="5" fill="#faf8f5" />
-        <line x1="70" y1="110" x2="460" y2="110" stroke="#6b655e" strokeWidth="2" strokeDasharray="4 6" />
+        <circle cx="40" cy="110" r="22" className="fill-ink" />
+        <circle cx="48" cy="104" r="5" className="fill-surface" />
+        <line x1="70" y1="110" x2="460" y2="110" className="stroke-stone" strokeWidth="2" strokeDasharray="4 6" />
         {zones.map((z) => (
           <g key={z.label}>
-            {z.active && <rect x={z.x - 70} y="30" width="140" height="160" rx="18" fill="#fbe4da" />}
-            <circle cx={z.x} cy="110" r={z.active ? 12 : 8} fill={z.active ? "#c8320a" : "#6b655e"} />
-            <text x={z.x} y="70" textAnchor="middle" fontSize="18" fontWeight="600" fill="#05057a">
+            {z.active && <rect x={z.x - 70} y="30" width="140" height="160" rx="18" className="fill-surface stroke-accent" strokeWidth="1.5" />}
+            <circle cx={z.x} cy="110" r={z.active ? 12 : 8} className={z.active ? "fill-accent-strong" : "fill-stone"} />
+            <text x={z.x} y="70" textAnchor="middle" fontSize="18" fontWeight="600" className="fill-ink">
               {z.label}
             </text>
-            <text x={z.x} y="160" textAnchor="middle" fontSize="14" fill="#6b655e">
+            <text x={z.x} y="160" textAnchor="middle" fontSize="14" className="fill-stone">
               {z.range}
             </text>
           </g>

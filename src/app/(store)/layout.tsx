@@ -1,3 +1,4 @@
+import { AccountSync } from "@/components/account/account-sync";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 
@@ -10,6 +11,7 @@ export default function StoreLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <SiteFooter />
+      <AccountSync />
     </>
   );
 }

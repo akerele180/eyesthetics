@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 
 import type { orders } from "@/db/schema";
 import { orderNumberLabel } from "@/lib/commerce/order-email";

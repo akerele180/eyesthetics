@@ -31,7 +31,7 @@ export function PhotochromicDemo({ frame, idPrefix, className }: Props) {
         </div>
       </div>
       <figcaption className="relative flex h-8 items-center justify-center text-sm font-medium">
-        <span className="rounded-full bg-surface px-3 py-1 shadow-sm">
+        <span className="rounded-full bg-surface px-3 py-1 text-ink shadow-sm">
           <span className="sr-only">Photochromic lenses: </span>
           <span className="motion-safe:hidden">Clear indoors, dark in the sun</span>
           <span className="motion-reduce:hidden">

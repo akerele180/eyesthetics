@@ -1,37 +1,60 @@
 @import "tailwindcss";
 
 /*
- * Design tokens (CLAUDE.md). Brand direction A, 11 December 2026: the 2021
- * logo's navy and red-orange on a calm off-white base. Fonts are provisional.
- * Contrast figures are against surface.
+ * Design tokens: Eyesthetics 2.0 (docs/brand/brand.json, 14 Dec 2026).
+ * Brand: paper #FAF5FF, ink #2D1B4E, primary #6F5584, accent pink #EC4899.
+ * Companions below are chosen for WCAG 2.2 AA; contrast is against `surface`
+ * unless stated. Use tokens (also in SVGs: fill-ink, stroke-accent), not hex.
  */
 @theme {
-  --color-surface: #faf8f5;
-  /* Logo navy, used as ink: about 15:1. */
-  --color-ink: #05057a;
-  /* Logo red-orange: about 3.6:1, so only large text (24 px+, or 19 px+ bold), icons and shapes. */
-  --color-accent: #f23e0c;
-  /* Deeper red-orange for small text and button fills: about 5.1:1, and 5.1:1 for surface text on it. */
-  --color-accent-strong: #c8320a;
-  --color-accent-hover: #b42d09;
-  /* Muted stone for secondary text: about 5.6:1 on surface (WCAG AA). */
-  --color-stone: #6b655e;
-  --color-line: #e6e1da;
-  /* Image wells behind frame drawings. Stone stays AA on both (4.9 and 4.6:1). */
-  --color-panel: #f2ede6;
-  --color-panel-strong: #ebe4da;
-  /* Tile tints for category and feature blocks. Stone and ink stay AA on all. */
-  --color-tint-peach: #fbe4da;
-  --color-tint-lilac: #e8e8f6;
-  --color-tint-sky: #e4ecf6;
-  --color-tint-sand: #f6ead0;
+  --color-surface: #faf5ff;
+  /* Deep violet: text, logo, dark sections. 14.2:1. */
+  --color-ink: #2d1b4e;
+  --color-ink-hover: #3d2865;
+  /* Brand purple: main buttons, hero, highlights. 5.9:1; paper text on it 5.9:1. */
+  --color-brand: #6f5584;
+  --color-brand-hover: #5c466f;
+  /* Hero gradient stops (paper text: 4.8:1 at the light end, 7.8:1 at the dark end). */
+  --color-hero-from: #7e6394;
+  --color-hero-to: #5b4470;
+  /* Pink accent: dots, badges, underlines, icons. 3.3:1, so NOT for body-size text. */
+  --color-accent: #ec4899;
+  --color-accent-soft: #fce7f3;
+  /* Deep pink for small accent text. 5.6:1 (7.4:1 for -deep). */
+  --color-accent-strong: #be185d;
+  --color-accent-deep: #9d174d;
+  /* Errors only, always with an icon or words. 6.1:1. */
+  --color-error: #b42318;
+  /* Muted violet-grey for secondary text. 6.2:1 on surface, 5.2:1 on panel-strong. */
+  --color-stone: #645775;
+  --color-line: #e7dcf3;
+  --color-panel: #f3eafb;
+  --color-panel-strong: #ebdff7;
+  /* Tile tones (legacy names; all lavenders now). Stone stays 4.9:1+ on each. */
+  --color-tint-peach: #f6eef9;
+  --color-tint-lilac: #efe6fa;
+  --color-tint-sky: #ece6f8;
+  --color-tint-sand: #f4ecfb;
 
-  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
-  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  /* One family, as in the brand mockups: Plus Jakarta Sans, heavy and tight for display. */
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --default-transition-duration: 200ms;
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --default-transition-duration: 220ms;
   --default-transition-timing-function: var(--ease-out);
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+}
+
+/* Display type: heavy and tight. In the components layer so utilities (e.g. font-medium) still win. */
+@layer components {
+  .font-display {
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
 }
 
 /* Lens tint on frame drawings (see lensVars in src/lib/frames/drawing.ts).
@@ -68,11 +91,36 @@
   50%, 80% { opacity: 1; transform: scale(1); }
   100% { opacity: 0; transform: scale(0.8); }
 }
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-10px) rotate(1deg); }
+}
+/* Entrance for elements marked data-reveal (see src/components/ui/reveal.tsx). */
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
 
 body {
-  background: var(--color-surface);
+  background-color: var(--color-surface);
   color: var(--color-ink);
   font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-deep);
+}
+
+/* Hide scrollbars on horizontal card rails (still scrollable by touch, wheel, keys). */
+.rail {
+  scrollbar-width: none;
+}
+.rail::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -84,4 +132,34 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Progress bar with no known end (preparing, server finishing). Off under reduced motion. */
+/* Top navigation bar (src/components/ui/navigation-progress.tsx): invisible for
+   150 ms, then creeps towards 85% (never claims to be done); finishing fills
+   and fades. Reduced motion: a still bar that fades in. */
+.nav-progress-loading {
+  width: 85%;
+  animation:
+    nav-progress-in 150ms ease-out 150ms both,
+    nav-progress-creep 8s cubic-bezier(0.1, 0.6, 0.2, 1) 150ms both;
+}
+.nav-progress-finishing {
+  animation: nav-progress-finish 300ms ease-out both;
+}
+@keyframes nav-progress-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nav-progress-creep { from { width: 8%; } to { width: 85%; } }
+@keyframes nav-progress-finish {
+  0% { width: 70%; opacity: 1; }
+  60% { width: 100%; opacity: 1; }
+  100% { width: 100%; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-progress-loading { width: 100%; animation: nav-progress-in 150ms linear 150ms both; }
+  .nav-progress-finishing { width: 100%; animation: nav-progress-in 200ms linear reverse both; }
+}
+
+@keyframes indeterminate {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
 }
