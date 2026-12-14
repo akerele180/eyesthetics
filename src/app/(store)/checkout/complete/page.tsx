@@ -45,9 +45,9 @@ async function Status({ searchParams }: { searchParams: PageProps<"/checkout/com
 
   if (!checkout) {
     return (
-      <Message title="We couldn't find that order" body="Check the link in your email, or contact us if you were charged.">
-        <Link href="/eyeglasses" className={buttonClass("primary")}>
-          Keep shopping
+      <Message title="We couldn't find that order" body="Look it up with your order number and email instead, or contact us if you were charged.">
+        <Link href="/orders" className={buttonClass("primary")}>
+          Find your order
         </Link>
       </Message>
     );
@@ -110,7 +110,7 @@ async function Status({ searchParams }: { searchParams: PageProps<"/checkout/com
         <p className="text-stone">
           {emailConfigured()
             ? `A confirmation is on its way to ${order.email}.`
-            : `Keep your order number, ${number}. We'll contact you at ${order.email} with updates.`}
+            : `Keep your order number, ${number}. To come back to this page, use Find your order (at the bottom of every page) with that number and ${order.email}.`}
         </p>
         <Link href="/eyeglasses" className={buttonClass("secondary", "lg", "w-fit")}>
           Keep shopping

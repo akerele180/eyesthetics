@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { CustomerLink } from "@/components/admin/copy-link";
 import { OrderStatusForm, ReviewPrescription } from "@/components/admin/forms";
 import { Loading, StatusPill, dateTime } from "@/components/admin/ui";
 import { db } from "@/db";
@@ -156,6 +157,9 @@ async function Order({ params }: { params: PageProps<"/admin/orders/[id]">["para
             </address>
             <p className="mt-3 text-sm"><a href={`tel:${order.phone}`} className="underline underline-offset-4">{order.phone}</a></p>
             <p className="text-sm"><a href={`mailto:${order.email}`} className="underline underline-offset-4">{order.email}</a></p>
+            <div className="mt-4 border-t border-ink/10 pt-4">
+              <CustomerLink path={`/checkout/complete?reference=${order.reference}`} />
+            </div>
           </section>
           <section aria-labelledby="status-h" className="rounded-2xl border border-line p-5">
             <h2 id="status-h" className="mb-3 font-serif text-xl">Status</h2>
