@@ -9,12 +9,13 @@ const linkClass =
 const COLUMNS = [
   { title: "Shop", links: MAIN_NAV.filter((l) => !l.href.startsWith("/lenses")) },
   { title: "Lenses", links: LENS_NAV },
+  { title: "Help", links: [{ href: "/orders", label: "Find your order" }] },
 ];
 
 export function SiteFooter() {
   return (
     <footer className="mt-auto bg-ink text-surface">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 md:grid-cols-[2fr_1fr_1fr]">
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 md:grid-cols-[2fr_1fr_1fr_1fr]">
         <div className="flex max-w-sm flex-col gap-4">
           <Image
             src="/brand/eyesthetics-icon.svg"
