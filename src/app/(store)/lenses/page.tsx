@@ -47,9 +47,9 @@ export default async function LensesPage() {
 
   return (
     <>
-      <section className="mx-auto w-full max-w-6xl px-4 pt-12 sm:pt-16">
+      <section className="mx-auto w-full max-w-7xl px-4 pt-12 sm:pt-16">
         <p className="text-sm font-medium tracking-wide text-stone uppercase">Lenses</p>
-        <h1 className="mt-3 max-w-4xl font-serif text-5xl leading-[1.05] tracking-tight text-balance sm:text-6xl">
+        <h1 className="mt-3 max-w-4xl font-display text-5xl leading-[1.05] tracking-tight text-balance sm:text-6xl">
           The frame is the look. <span className="text-accent-strong italic">The lens is the point.</span>
         </h1>
         <p className="mt-5 max-w-2xl text-lg text-stone">
@@ -80,7 +80,7 @@ export default async function LensesPage() {
               className={`grid items-center gap-8 overflow-hidden rounded-3xl p-6 sm:p-10 lg:grid-cols-2 ${TONE[l.id]}`}
             >
               <div className={`flex flex-col gap-3 ${i % 2 ? "lg:order-2" : ""}`}>
-                <h3 className="font-serif text-3xl tracking-tight">{l.name}</h3>
+                <h3 className="font-display text-3xl tracking-tight">{l.name}</h3>
                 <p className="text-lg text-stone">{l.pitch}</p>
                 <p className="font-medium">+{formatNaira(l.priceKobo)}</p>
                 <Link

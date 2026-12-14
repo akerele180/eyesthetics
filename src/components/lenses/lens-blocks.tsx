@@ -23,10 +23,10 @@ export function LensHero({
   tone?: string;
 }) {
   return (
-    <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-12 sm:py-16 lg:grid-cols-2">
+    <section className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 py-12 sm:py-16 lg:grid-cols-2">
       <div className="flex flex-col gap-5">
         <p className="text-sm font-medium tracking-wide text-stone uppercase">{eyebrow}</p>
-        <h1 className="font-serif text-5xl leading-[1.05] tracking-tight text-balance sm:text-6xl">{title}</h1>
+        <h1 className="font-display text-5xl leading-[1.05] tracking-tight text-balance sm:text-6xl">{title}</h1>
         <p className="max-w-prose text-lg text-stone">{lede}</p>
         {price && <p className="font-medium">{price}</p>}
         <div className="flex flex-wrap gap-3">
@@ -55,8 +55,8 @@ export function Section({
   className?: string;
 }) {
   return (
-    <section aria-labelledby={`${id}-heading`} className={`mx-auto w-full max-w-6xl px-4 py-12 ${className}`}>
-      <h2 id={`${id}-heading`} className="max-w-3xl font-serif text-3xl tracking-tight text-balance sm:text-4xl">
+    <section aria-labelledby={`${id}-heading`} className={`mx-auto w-full max-w-7xl px-4 py-12 ${className}`}>
+      <h2 id={`${id}-heading`} className="max-w-3xl font-display text-3xl tracking-tight text-balance sm:text-4xl">
         {title}
       </h2>
       <div className="mt-8">{children}</div>
@@ -88,7 +88,7 @@ export function Honest({ title, children }: { title: string; children: ReactNode
         </svg>
         Good to know
       </p>
-      <p className="mt-3 font-serif text-2xl tracking-tight">{title}</p>
+      <p className="mt-3 font-display text-2xl tracking-tight">{title}</p>
       <div className="mt-3 flex max-w-prose flex-col gap-3 text-stone">{children}</div>
     </aside>
   );

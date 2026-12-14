@@ -14,8 +14,8 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <div className="flex min-h-full flex-1 flex-col bg-surface">
       <header className="border-b border-line bg-ink text-surface">
-        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4">
-          <Link href="/admin" className="font-serif text-lg focus-visible:outline-2 focus-visible:outline-surface">
+        <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-4 px-4">
+          <Link href="/admin" className="font-display text-lg focus-visible:outline-2 focus-visible:outline-surface">
             Eyesthetics admin
           </Link>
           <Suspense fallback={null}>
@@ -23,7 +23,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
           </Suspense>
         </div>
       </header>
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
         {children}
       </main>
     </div>

@@ -1,23 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import { ALLOW_INDEXING, SITE_NAME, SITE_URL } from "@/lib/site";
 
 import "./globals.css";
 
 // next/font self-hosts these at build time: no runtime request to Google.
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
-  subsets: ["latin"],
-  // No 400: Cormorant's regular is too thin for UI headings, so normal-weight
-  // text uses the nearest loaded weight (500).
-  weight: ["500", "600"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
-
+// The brand's single typeface (as in the Eyesthetics 2.0 mockups): self-hosted
+// by next/font at build time, so no request to Google from the browser.
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 
@@ -35,14 +28,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f5f2eb",
+  themeColor: "#faf5ff",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en-NG"
-      className={`${cormorant.variable} ${jakarta.variable} h-full antialiased`}
+      className={`${jakarta.variable} h-full antialiased`}
       // Browser extensions (e.g. Katalon) add attributes to <html> before React
       // loads. This only ignores attribute mismatches on this one element.
       suppressHydrationWarning

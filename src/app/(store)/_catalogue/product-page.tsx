@@ -105,7 +105,7 @@ export async function ProductPage({ category, slug }: { category: Category; slug
   const related = (await getProducts(product.category)).filter((p) => p.slug !== product.slug).slice(0, 3);
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:py-10">
+    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(productLd)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbLd)} />
 
@@ -184,13 +184,13 @@ export async function ProductPage({ category, slug }: { category: Category; slug
         details={
           <>
             <section aria-labelledby="details-heading" className="flex flex-col gap-3">
-              <h2 id="details-heading" className="font-serif text-3xl tracking-tight">
+              <h2 id="details-heading" className="font-display text-3xl tracking-tight">
                 About {product.name}
               </h2>
               <p className="max-w-prose text-lg text-stone">{product.description}</p>
             </section>
             <section aria-labelledby="size-heading" className="flex flex-col gap-4">
-              <h2 id="size-heading" className="font-serif text-3xl tracking-tight">
+              <h2 id="size-heading" className="font-display text-3xl tracking-tight">
                 Measurements
               </h2>
               <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -216,7 +216,7 @@ export async function ProductPage({ category, slug }: { category: Category; slug
           className="mt-20 grid items-center gap-8 overflow-hidden rounded-3xl bg-ink p-8 text-surface sm:p-12 lg:grid-cols-2"
         >
           <div className="flex flex-col gap-4">
-            <h2 id="lenses-heading" className="font-serif text-3xl tracking-tight sm:text-4xl">
+            <h2 id="lenses-heading" className="font-display text-3xl tracking-tight sm:text-4xl">
               The frame is the look. The lens is the point.
             </h2>
             <p className="text-surface/85">
@@ -244,7 +244,7 @@ export async function ProductPage({ category, slug }: { category: Category; slug
 
       {related.length > 0 && (
         <section aria-labelledby="related-heading" className="mt-20">
-          <h2 id="related-heading" className="font-serif text-3xl tracking-tight">
+          <h2 id="related-heading" className="font-display text-3xl tracking-tight">
             You might also like
           </h2>
           <div className="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
@@ -264,7 +264,7 @@ export async function ProductPage({ category, slug }: { category: Category; slug
  */
 export function ProductSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading frame" className="mx-auto w-full max-w-6xl px-4 py-6 sm:py-10">
+    <div aria-busy="true" aria-label="Loading frame" className="mx-auto w-full max-w-7xl px-4 py-6 sm:py-10">
       <div className="mb-6 h-4 w-40 rounded bg-panel" />
       <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:gap-x-14">
         <div className="aspect-[4/3] rounded-3xl bg-panel motion-safe:animate-pulse" />

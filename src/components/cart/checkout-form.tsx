@@ -113,7 +113,7 @@ export function CheckoutForm({ zones }: { zones: DeliveryZone[] }) {
         )}
 
         <fieldset className="flex flex-col gap-5">
-          <legend className="mb-5 font-serif text-2xl">Contact</legend>
+          <legend className="mb-5 font-display text-2xl">Contact</legend>
           <Field name="email" label="Email" hint="For your receipt and order updates." error={fe.email}>
             {(p) => <input {...p} name="email" type="email" autoComplete="email" required className={input} />}
           </Field>
@@ -123,7 +123,7 @@ export function CheckoutForm({ zones }: { zones: DeliveryZone[] }) {
         </fieldset>
 
         <fieldset className="flex flex-col gap-5">
-          <legend className="mb-5 font-serif text-2xl">Delivery</legend>
+          <legend className="mb-5 font-display text-2xl">Delivery</legend>
           <Field name="fullName" label="Full name" error={fe.fullName}>
             {(p) => <input {...p} name="fullName" autoComplete="name" required className={input} />}
           </Field>
@@ -164,7 +164,7 @@ export function CheckoutForm({ zones }: { zones: DeliveryZone[] }) {
       </div>
 
       <aside aria-labelledby="order-heading" className="flex flex-col gap-4 self-start rounded-3xl bg-panel p-6 lg:sticky lg:top-24">
-        <h2 id="order-heading" className="font-serif text-2xl">
+        <h2 id="order-heading" className="font-display text-2xl">
           Your order
         </h2>
         <ul className="flex flex-col gap-3 text-sm">

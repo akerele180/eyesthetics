@@ -41,7 +41,7 @@ async function Team({ searchParams }: { searchParams: PageProps<"/admin/team">["
       )}
       <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr]">
         <section aria-labelledby="people-h">
-          <h2 id="people-h" className="font-serif text-2xl">Admins</h2>
+          <h2 id="people-h" className="font-display text-2xl">Admins</h2>
           <ul className="mt-4 flex flex-col gap-4">
             {users.map((u) => {
               const theirKeys = keys.filter((k) => k.userId === u.id);
@@ -67,7 +67,7 @@ async function Team({ searchParams }: { searchParams: PageProps<"/admin/team">["
           </div>
         </section>
         <section aria-labelledby="invite-h" className="self-start rounded-2xl bg-panel p-5">
-          <h2 id="invite-h" className="font-serif text-2xl">Invite an admin</h2>
+          <h2 id="invite-h" className="font-display text-2xl">Invite an admin</h2>
           <p className="mt-1 mb-4 text-sm text-stone">
             Creates a one-time link (24 hours) that sets up their passkey. Also use it to get back in after losing all
             your devices.

@@ -17,7 +17,7 @@ export function Faq({ items, id = "faq" }: { items: Item[]; id?: string }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }}
       />
-      <h2 id={`${id}-heading`} className="font-serif text-3xl tracking-tight sm:text-4xl">
+      <h2 id={`${id}-heading`} className="font-display text-3xl tracking-tight sm:text-4xl">
         Questions people ask
       </h2>
       <div className="divide-y divide-line border-y border-line">

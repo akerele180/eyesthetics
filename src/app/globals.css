@@ -1,41 +1,60 @@
 @import "tailwindcss";
 
 /*
- * Design tokens (CLAUDE.md). Palette A "Warm Editorial" from BRAND_GUIDE.md
- * (branch brand/warm-editorial, on trial): warm alabaster, deep espresso ink,
- * brushed champagne accent. No pure white or black. 60% background, 30% ink,
- * 10% accent. Contrast figures are against surface unless stated.
+ * Design tokens: Eyesthetics 2.0 (docs/brand/brand.json, 14 Dec 2026).
+ * Brand: paper #FAF5FF, ink #2D1B4E, primary #6F5584, accent pink #EC4899.
+ * Companions below are chosen for WCAG 2.2 AA; contrast is against `surface`
+ * unless stated. Use tokens (also in SVGs: fill-ink, stroke-accent), not hex.
  */
 @theme {
-  --color-surface: #f5f2eb;
-  /* Deep espresso: text, logo, main buttons. 15.3:1. */
-  --color-ink: #231a16;
-  --color-ink-hover: #3b2d26;
-  /* Brushed champagne: borders, icons, hover lines. 2.1:1, so NEVER for text on light
-     backgrounds; fine as text on ink (7.3:1), e.g. the footer. */
-  --color-accent: #c5a47e;
-  /* Deep champagne for small accent text and icons on light backgrounds. 5.5:1. */
-  --color-accent-strong: #7a5c38;
-  /* Errors and alerts only (paired with an icon or text, never colour alone). 6.1:1. */
-  --color-error: #a1372a;
-  /* Warm stone for secondary text. 5.8:1 on surface, 5.2:1 on panel. */
-  --color-stone: #675c52;
-  --color-line: #ddd3c3;
-  /* Image wells and cards. */
-  --color-panel: #ece5d8;
-  --color-panel-strong: #e4dccb;
-  /* Tile tones. Names kept from the previous palette; all are warm neutrals now. */
-  --color-tint-peach: #efe6da;
-  --color-tint-lilac: #ebe6dd;
-  --color-tint-sky: #e8e4dc;
-  --color-tint-sand: #f0e8d8;
+  --color-surface: #faf5ff;
+  /* Deep violet: text, logo, dark sections. 14.2:1. */
+  --color-ink: #2d1b4e;
+  --color-ink-hover: #3d2865;
+  /* Brand purple: main buttons, hero, highlights. 5.9:1; paper text on it 5.9:1. */
+  --color-brand: #6f5584;
+  --color-brand-hover: #5c466f;
+  /* Hero gradient stops (paper text: 4.8:1 at the light end, 7.8:1 at the dark end). */
+  --color-hero-from: #7e6394;
+  --color-hero-to: #5b4470;
+  /* Pink accent: dots, badges, underlines, icons. 3.3:1, so NOT for body-size text. */
+  --color-accent: #ec4899;
+  --color-accent-soft: #fce7f3;
+  /* Deep pink for small accent text. 5.6:1 (7.4:1 for -deep). */
+  --color-accent-strong: #be185d;
+  --color-accent-deep: #9d174d;
+  /* Errors only, always with an icon or words. 6.1:1. */
+  --color-error: #b42318;
+  /* Muted violet-grey for secondary text. 6.2:1 on surface, 5.2:1 on panel-strong. */
+  --color-stone: #645775;
+  --color-line: #e7dcf3;
+  --color-panel: #f3eafb;
+  --color-panel-strong: #ebdff7;
+  /* Tile tones (legacy names; all lavenders now). Stone stays 4.9:1+ on each. */
+  --color-tint-peach: #f6eef9;
+  --color-tint-lilac: #efe6fa;
+  --color-tint-sky: #ece6f8;
+  --color-tint-sand: #f4ecfb;
 
-  --font-serif: var(--font-cormorant), ui-serif, Georgia, serif;
+  /* One family, as in the brand mockups: Plus Jakarta Sans, heavy and tight for display. */
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --default-transition-duration: 200ms;
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --default-transition-duration: 220ms;
   --default-transition-timing-function: var(--ease-out);
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+}
+
+/* Display type: heavy and tight. In the components layer so utilities (e.g. font-medium) still win. */
+@layer components {
+  .font-display {
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
 }
 
 /* Lens tint on frame drawings (see lensVars in src/lib/frames/drawing.ts).
@@ -72,13 +91,36 @@
   50%, 80% { opacity: 1; transform: scale(1); }
   100% { opacity: 0; transform: scale(0.8); }
 }
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-10px) rotate(1deg); }
+}
+/* Entrance for elements marked data-reveal (see src/components/ui/reveal.tsx). */
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
 
-/* Matte paper feel: a very faint grain over the background (BRAND_GUIDE.md). */
 body {
   background-color: var(--color-surface);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.14 0 0 0 0 0.1 0 0 0 0 0.09 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   color: var(--color-ink);
   font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-deep);
+}
+
+/* Hide scrollbars on horizontal card rails (still scrollable by touch, wheel, keys). */
+.rail {
+  scrollbar-width: none;
+}
+.rail::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

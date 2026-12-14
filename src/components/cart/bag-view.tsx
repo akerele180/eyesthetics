@@ -50,7 +50,7 @@ export function BagView() {
                 <div>
                   <Link
                     href={productPath({ category: item.category, slug: item.productSlug })}
-                    className="font-serif text-xl underline-offset-4 hover:underline"
+                    className="font-display text-xl underline-offset-4 hover:underline"
                   >
                     {item.display.name}
                   </Link>
@@ -99,7 +99,7 @@ export function BagView() {
       </ul>
 
       <aside aria-labelledby="summary-heading" className="flex flex-col gap-4 self-start rounded-3xl bg-panel p-6 lg:sticky lg:top-24">
-        <h2 id="summary-heading" className="font-serif text-2xl">
+        <h2 id="summary-heading" className="font-display text-2xl">
           Summary
         </h2>
         <p className="flex justify-between">

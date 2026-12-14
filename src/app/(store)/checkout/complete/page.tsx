@@ -71,7 +71,7 @@ async function Status({ searchParams }: { searchParams: PageProps<"/checkout/com
             </svg>
             Payment confirmed
           </p>
-          <h1 className="font-serif text-4xl tracking-tight sm:text-5xl">Thank you. Order {number} is in.</h1>
+          <h1 className="font-display text-4xl tracking-tight sm:text-5xl">Thank you. Order {number} is in.</h1>
           <p className="text-lg text-stone">
             {order.prescriptionRequired
               ? "Next, we need your prescription. Send it below; we start making your lenses once we've checked it."
@@ -80,7 +80,7 @@ async function Status({ searchParams }: { searchParams: PageProps<"/checkout/com
         </div>
         {order.prescriptionRequired && <PrescriptionSection order={order} />}
         <section aria-labelledby="items-heading" className="rounded-3xl bg-panel p-6">
-          <h2 id="items-heading" className="font-serif text-2xl">
+          <h2 id="items-heading" className="font-display text-2xl">
             Your order
           </h2>
           <ul className="mt-4 flex flex-col gap-3">
@@ -144,7 +144,7 @@ async function Status({ searchParams }: { searchParams: PageProps<"/checkout/com
 function Message({ title, body, children }: { title: string; body: string; children?: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-5" role="status">
-      <h1 className="font-serif text-4xl tracking-tight sm:text-5xl">{title}</h1>
+      <h1 className="font-display text-4xl tracking-tight sm:text-5xl">{title}</h1>
       <p className="max-w-prose text-lg text-stone">{body}</p>
       {children && <div className="flex flex-wrap gap-3">{children}</div>}
     </div>
@@ -167,7 +167,7 @@ function PrescriptionSection({ order }: { order: OrderWithPrescriptions }) {
 
   return (
     <section aria-labelledby="rx-heading" className="flex flex-col gap-5 rounded-3xl border-2 border-ink p-6">
-      <h2 id="rx-heading" className="font-serif text-2xl">
+      <h2 id="rx-heading" className="font-display text-2xl">
         Your prescription
       </h2>
       {approved ? (

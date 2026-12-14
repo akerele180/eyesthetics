@@ -11,8 +11,8 @@ export const metadata: Metadata = {
 export default async function CheckoutPage() {
   const zones = await getDeliveryZones();
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:py-14">
-      <h1 className="font-serif text-4xl tracking-tight sm:text-5xl">Checkout</h1>
+    <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:py-14">
+      <h1 className="font-display text-4xl tracking-tight sm:text-5xl">Checkout</h1>
       <div className="mt-8">
         <CheckoutForm zones={zones} />
       </div>

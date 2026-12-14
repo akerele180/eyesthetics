@@ -36,12 +36,13 @@ Chrome on Android, Chrome and Safari on iPhone (both run on WebKit), Chrome on l
 In-app browsers (Instagram, WhatsApp) must fall back to "Upload a photo instead".
 
 ## Design tokens
-Source of truth: `BRAND_GUIDE.md` (2027 "Tactile Warm Luxury"). Palettes are being trialled on branches: `brand/warm-editorial` (A), `brand/velvet-gold` (B), `brand/modern-botanical` (C); the winner merges to main. Tokens live in `src/app/globals.css`; use them (including in SVGs: `fill-ink`, `stroke-accent`), not hex codes.
-- 60% light background, 30% ink, 10% accent. No pure white or black.
-- `accent` (light metallic) is for borders, icons and hovers only; it fails contrast as text on light backgrounds. Small accent text uses `accent-strong`. Errors use `error`, always with an icon or words.
-- Main buttons are ink pills. Frame images sit in panels with a 1px `accent` border.
-- Type: Cormorant Garamond (headings, 500/600 only) and Plus Jakarta Sans (UI), self-hosted via next/font. Wordmark: live text, uppercase, 0.16em tracking (`src/components/site/wordmark.tsx`), with an "E" lens monogram (also `src/app/icon.svg`). The 2021 logo files remain in `public/brand/` but are unused.
-- 4 px grid, 8-16 px radii, 150-300 ms ease-out motion, faint paper grain on the body.
+Source of truth: Eyesthetics 2.0 brand kit (Google Drive "EYESTHETICS 2.0"; `docs/brand/brand.json`). It supersedes `BRAND_GUIDE.md` and the trial palettes on `brand/warm-editorial`, `brand/velvet-gold` and `brand/modern-botanical`. Built on branch `brand/eyesthetics-2`. Tokens live in `src/app/globals.css`; use them (also in SVGs: `fill-ink`, `stroke-accent`), not hex codes.
+- Paper `surface` #FAF5FF, `ink` #2D1B4E, `brand` purple #6F5584 (main buttons, hero gradient `hero-from`/`hero-to`), `accent` pink #EC4899.
+- Pink is decorative only (3.3:1): dots, badges, underlines, icons. Small accent text uses `accent-strong` #BE185D. Errors use `error`, always with an icon or words.
+- One typeface: Plus Jakarta Sans. Headings use `font-display` (800, tight tracking).
+- Logo: `src/components/brand/logo.tsx` (`Logo`, `LogoMark`), outlines from the kit, `currentColor`, no background square. Favicon and Apple icon from the kit's icon. Icons: `src/components/ui/icons.tsx`, line style, 24 px, 1.75 stroke, `currentColor` (brand.json rules).
+- Patterns (inspired by mauijim.com, in our own brand): floating glass-pill header over the home hero, mega menus with shape drawings, hero carousel with progress bars and pause, snap rails (`src/components/ui/rail.tsx`), product spotlight hotspots, "See through our lenses" draggable lens window, "Find your shape" list, dark help panel, promise strip.
+- Motion: 150-300 ms ease-out for UI, gentle loops only where they explain something; carousels never auto-play and loops stop under `prefers-reduced-motion`.
 
 ## Build order
 1. Try-on prototype with a code-built placeholder frame (no 3D model exists yet)
@@ -97,7 +98,7 @@ Source of truth: `BRAND_GUIDE.md` (2027 "Tactile Warm Luxury"). Palettes are bei
 - `src/lib/admin/`: `session.ts` (`requireAdmin` for pages, `assertAdmin` for actions), `audit.ts`, `invites.ts` (hashed one-time tokens), `order-status.ts` (allowed status moves)
 - `src/app/admin/`: overview, orders, order detail (prescription review, status), team (invite, add passkey), audit log; `actions.ts` holds all admin mutations
 - Prescriptions: customer uploads on `/checkout/complete` → `src/app/api/prescriptions/upload/route.ts` (same-origin check, 10 MB, file type by magic bytes, encrypt, store) → `src/lib/prescriptions/{crypto,storage,files}.ts`. Keys `PRESCRIPTION_KEY_<ID>`, current one in `PRESCRIPTION_KEY_CURRENT` (rotation-ready)
-- Shop pages live in the `src/app/(store)/` route group (with header/footer); `/admin` has its own layout
+- Shop pages live in the `src/app/(store)/` route group (with header/footer); `/admin` has its own layout. Home sections: `src/components/home/`
 
 ## Try-on code map
 - `src/components/tryon/try-on-dialog.tsx`: "Try on virtually" button and modal on product pages; mounts the launcher only while open

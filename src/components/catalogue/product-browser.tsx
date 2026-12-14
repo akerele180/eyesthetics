@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 export type FilterGroup = {
   key: string;
@@ -24,6 +24,19 @@ type Props = { groups: FilterGroup[]; items: BrowserItem[] };
  */
 export function ProductBrowser({ groups, items }: Props) {
   const [selected, setSelected] = useState<Record<string, string[]>>({});
+  // Links like /eyeglasses?shape=round (mega menu, "Find your shape") open pre-filtered.
+  // Read after hydration so the page itself stays static.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const initial: Record<string, string[]> = {};
+    for (const g of groups) {
+      const v = params.get(g.key);
+      if (v && g.options.some((o) => o.value === v)) initial[g.key] = [v];
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync from the URL after hydration
+    if (Object.keys(initial).length) setSelected(initial);
+  }, [groups]);
+
   // Phones: filters collapse behind a button so the frames show on the first screen.
   const [filtersOpen, setFiltersOpen] = useState(false);
 

@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Set up your sign-in" };
 export default function SetupPage({ searchParams }: PageProps<"/admin/setup">) {
   return (
     <div className="mx-auto flex max-w-md flex-col gap-6 py-12">
-      <h1 className="font-serif text-4xl tracking-tight">Set up your sign-in</h1>
+      <h1 className="font-display text-4xl tracking-tight">Set up your sign-in</h1>
       <Suspense fallback={<p className="text-stone">Checking your invite…</p>}>
         <Invite searchParams={searchParams} />
       </Suspense>

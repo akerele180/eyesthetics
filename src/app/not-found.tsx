@@ -16,7 +16,7 @@ export default function NotFound() {
         <p className="text-sm font-medium tracking-wide text-stone uppercase">
           Page not found
         </p>
-        <h1 className="font-serif text-5xl leading-tight tracking-tight text-balance sm:text-6xl">
+        <h1 className="font-display text-5xl leading-tight tracking-tight text-balance sm:text-6xl">
           We couldn&apos;t find that page.
         </h1>
         <p className="max-w-prose text-lg text-stone">

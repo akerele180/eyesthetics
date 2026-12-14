@@ -229,7 +229,7 @@ export function TryOnLauncher({ frames, initialFrameId, autoStart = false, onFra
             ) : phase.kind === "error" ? (
               <>
                 <div className="max-w-sm">
-                  <p className="font-serif text-2xl">{ERROR_COPY[phase.error].title}</p>
+                  <p className="font-display text-2xl">{ERROR_COPY[phase.error].title}</p>
                   <p className="mt-2 text-surface/80">{ERROR_COPY[phase.error].body}</p>
                 </div>
                 <button
@@ -245,7 +245,7 @@ export function TryOnLauncher({ frames, initialFrameId, autoStart = false, onFra
               </>
             ) : (
               <>
-                <p className="max-w-sm font-serif text-2xl">
+                <p className="max-w-sm font-display text-2xl">
                   See the frame on your face, at true size.
                 </p>
                 <button

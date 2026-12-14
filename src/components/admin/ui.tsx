@@ -36,7 +36,7 @@ export function StatusPill({ status }: { status: OrderStatus }) {
 export function PageTitle({ children, sub }: { children: ReactNode; sub?: ReactNode }) {
   return (
     <div className="mb-8 flex flex-col gap-1">
-      <h1 className="font-serif text-4xl tracking-tight">{children}</h1>
+      <h1 className="font-display text-4xl tracking-tight">{children}</h1>
       {sub && <p className="text-stone">{sub}</p>}
     </div>
   );

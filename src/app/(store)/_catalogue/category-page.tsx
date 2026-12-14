@@ -63,9 +63,9 @@ export async function CategoryPage({ category }: { category: Category }) {
   const other = category === "eyeglasses" ? "sunglasses" : "eyeglasses";
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:py-14">
+    <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:py-14">
       <header className="flex flex-col gap-4">
-        <h1 className="font-serif text-5xl tracking-tight sm:text-6xl">{COPY[category].title}</h1>
+        <h1 className="font-display text-5xl tracking-tight sm:text-6xl">{COPY[category].title}</h1>
         <p className="max-w-2xl text-lg text-stone">{COPY[category].intro}</p>
         <p className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
           {category === "eyeglasses" ? (
